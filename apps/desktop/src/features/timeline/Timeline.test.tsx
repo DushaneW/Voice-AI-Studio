@@ -77,6 +77,8 @@ it("saves the edited document before queuing render and navigating", async () =>
         clips: [{ ...clip, offset: 2 }],
         sample_rate: 48000,
         channels: 2,
+        markers: [],
+        loudness_target: null,
         tracks: [
           {
             id: "main",
