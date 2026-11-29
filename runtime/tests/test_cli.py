@@ -53,3 +53,23 @@ def test_cli_refuses_workspace_owned_by_desktop(tmp_path):
     assert response.returncode == 1
     assert json.loads(response.stderr)["error"] == "workspace_in_use"
     assert not (tmp_path / "nexus.sqlite3").exists()
+
+
+def test_cli_measures_and_normalizes_loudness_into_a_new_file(tmp_path):
+    root = tmp_path / "data"
+    project = result(cli(root, "projects", "create", "Loudness"))
+    asset = result(cli(root, "import", project["id"], wav(tmp_path / "tone.wav")))
+    measured = result(cli(root, "loudness", asset["id"]))
+    assert set(measured) == {"integrated_lufs", "sample_peak_dbfs", "blocks"}
+    output = tmp_path / "loud.wav"
+    normalized = result(
+        cli(root, "loudness", asset["id"], "--normalize", "-23", "--output", output)
+    )
+    assert output.exists() and normalized["output"] == str(output)
+    assert normalized["loudness_target"] == -23
+    repeat = cli(
+        root, "loudness", asset["id"], "--normalize", "-23", "--output", output
+    )
+    assert json.loads(repeat.stderr)["error"] == "output_exists"
+    missing = cli(root, "loudness", asset["id"], "--normalize", "-16")
+    assert json.loads(missing.stderr)["error"] == "output_required"

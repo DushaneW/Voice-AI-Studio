@@ -37,6 +37,18 @@ def parser():
         "analyze", help="Analyze an imported asset and persist its job result"
     )
     analysis.add_argument("asset_id")
+    loudness = commands.add_parser(
+        "loudness",
+        help="Measure integrated loudness (EBU R128) of an asset",
+    )
+    loudness.add_argument("asset_id")
+    loudness.add_argument(
+        "--normalize",
+        type=float,
+        choices=[-14.0, -16.0, -19.0, -23.0],
+        help="Write a copy normalized to this LUFS target (requires --output)",
+    )
+    loudness.add_argument("--output", type=Path)
     backup = commands.add_parser("backup")
     backup.add_argument("project_id")
     backup.add_argument(
@@ -244,6 +256,26 @@ def dispatch(core, args):
                 args.output.unlink(missing_ok=True)
                 raise
         return backup
+    if args.command == "loudness":
+        from .loudness import measure, normalize
+
+        source = core.asset_path(core.asset(args.asset_id)["id"])
+        if args.normalize is None:
+            return measure(source)
+        if args.output is None:
+            raise DomainError("output_required")
+        if args.output.exists():
+            raise FileExistsError(args.output)
+        # Managed assets are never modified; normalize a private copy, then
+        # move it into place so a failed run leaves no partial output.
+        partial = args.output.with_name(args.output.name + ".partial")
+        try:
+            shutil.copyfile(source, partial)
+            result = normalize(partial, args.normalize)
+            partial.replace(args.output)
+        finally:
+            partial.unlink(missing_ok=True)
+        return {**result, "output": str(args.output)}
     if args.command == "analyze":
         from .core import now
 
