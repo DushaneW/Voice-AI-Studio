@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in NEXUS does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not attach recordings, transcripts or
+        diagnostics that contain private audio or text.
+  - type: input
+    id: version
+    attributes:
+      label: NEXUS version
+      description: Shown in the status bar (for example 0.1.0)
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows, macOS (Apple Silicon), macOS (Intel), Linux]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Projects and media
+        - Recording
+        - Speech synthesis (Kokoro)
+        - Transcription (Whisper)
+        - Timeline
+        - Export
+        - Jobs and models
+        - Settings and appearance
+        - CLI
+        - Other
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error code or log excerpt
+      description: Settings → Diagnostics → Export report, or the error shown in the app
+      render: text
