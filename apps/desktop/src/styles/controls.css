@@ -169,3 +169,26 @@ progress::-moz-progress-bar {
 audio {
   border-radius: var(--radius-full);
 }
+
+/* ---------- Segmented control (tabs) ---------- */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: var(--space-4);
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.segmented button {
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+.segmented button[aria-selected="true"] {
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+}
