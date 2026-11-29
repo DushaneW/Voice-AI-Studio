@@ -1,8 +1,11 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 export const native = isTauri();
-const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-/** Browser-only preview backed by in-memory sample data (VITE_NEXUS_DEMO=1). */
-export const demo = !native && env?.VITE_NEXUS_DEMO === "1";
+/**
+ * Browser-only preview backed by in-memory sample data (VITE_NEXUS_DEMO=1).
+ * Reading `import.meta.env` directly lets Vite drop the demo chunk from
+ * release builds.
+ */
+export const demo = import.meta.env.VITE_NEXUS_DEMO === "1" && !native;
 export async function request<T>(
   method: string,
   path: string,
