@@ -172,3 +172,27 @@ dialog select {
 .menu-list button[data-tone="danger"]:focus-visible {
   background: var(--danger-surface);
 }
+
+/* ---------- Keyboard shortcuts ---------- */
+.shortcut-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.shortcut-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.shortcut-list dd {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+}
+.kbd-group {
+  display: inline-flex;
+  gap: 3px;
+}

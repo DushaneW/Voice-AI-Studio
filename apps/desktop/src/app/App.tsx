@@ -25,6 +25,7 @@ import { CommandPalette } from "../components/shell/CommandPalette";
 import { Modal } from "../components/dialogs/Modal";
 import { ErrorBoundary } from "../components/shell/ErrorBoundary";
 import { Dashboard } from "../features/home/Dashboard";
+import { ShortcutsDialog } from "../components/shell/ShortcutsDialog";
 import { Projects } from "../features/projects/Projects";
 import { Media } from "../features/media/Media";
 import { Jobs } from "../features/jobs/Jobs";
@@ -72,6 +73,8 @@ function AppContent() {
     asset,
     palette,
     setPalette,
+    shortcutsOpen,
+    setShortcutsOpen,
     dialog,
     setDialog,
     setTarget,
@@ -554,6 +557,13 @@ function AppContent() {
             t={t}
             onClose={() => setSearchOpen(false)}
             onOpen={openSearchResult}
+          />
+        )}
+        {shortcutsOpen && (
+          <ShortcutsDialog
+            commands={commands}
+            t={t}
+            onClose={() => setShortcutsOpen(false)}
           />
         )}
         {palette && (

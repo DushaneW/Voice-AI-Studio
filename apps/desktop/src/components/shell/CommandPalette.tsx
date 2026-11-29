@@ -3,6 +3,8 @@ import { Modal } from "../dialogs/Modal";
 import type { Command } from "../../app/commands/registry";
 import type { Key } from "../../app/i18n";
 import { fuzzyFilter } from "./fuzzy";
+import { shortcutKeys } from "./ShortcutsDialog";
+const mac = /mac/i.test(navigator.platform);
 export function CommandPalette({
   commands,
   t,
@@ -64,7 +66,13 @@ export function CommandPalette({
             onClick={() => run(c)}
           >
             <span>{t(c.label)}</span>
-            <kbd>{c.shortcut?.replace("mod", "Ctrl / ⌘")}</kbd>
+            {c.shortcut && (
+              <span className="kbd-group">
+                {shortcutKeys(c.shortcut, mac).map((key) => (
+                  <kbd key={key}>{key}</kbd>
+                ))}
+              </span>
+            )}
           </button>
         ))}
         {!matches.length && <p>{t("noCommands")}</p>}

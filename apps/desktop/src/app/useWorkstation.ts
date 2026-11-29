@@ -68,6 +68,7 @@ export function useWorkstation() {
   const [projectId, setProjectId] = useState("");
   const [assetId, setAssetId] = useState("");
   const [palette, setPalette] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTarget, setSearchTarget] = useState<SearchHit | null>(null);
   function openSearchResult(kind: SearchKind, hit: SearchHit) {
@@ -250,6 +251,12 @@ export function useWorkstation() {
       run: () => setPalette(true),
     },
     {
+      id: "shortcuts",
+      label: "shortcuts",
+      shortcut: "shift+?",
+      run: () => setShortcutsOpen(true),
+    },
+    {
       id: "exportAudio",
       label: "export",
       enabled: ready && !!asset && !busy,
@@ -354,6 +361,8 @@ export function useWorkstation() {
     asset,
     palette,
     setPalette,
+    shortcutsOpen,
+    setShortcutsOpen,
     dialog,
     setDialog,
     setTarget,
