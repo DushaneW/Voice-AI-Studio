@@ -17,7 +17,8 @@ import { Timeline } from "../features/timeline/Timeline";
 import { Models } from "../features/models/Models";
 import { Speech } from "../features/speech/Speech";
 import { Transcription } from "../features/speech/Transcription";
-import { AudioLines, Plus, Search } from "lucide-react";
+import { AudioLines, Contrast, Moon, Plus, Search, Sun } from "lucide-react";
+import { nextTheme } from "./appearance";
 import { Sidebar } from "../components/shell/Sidebar";
 import { Inspector } from "../components/shell/Inspector";
 import { CommandPalette } from "../components/shell/CommandPalette";
@@ -114,6 +115,22 @@ function AppContent() {
           <Notifications ready={ready} t={t} onOpenJob={openJob} />
           <button disabled={!ready} onClick={() => setSearchOpen(true)}>
             {t("globalSearch")}
+          </button>
+          <button
+            className="icon-button"
+            aria-label={t("switchTheme")}
+            title={t("switchTheme")}
+            onClick={() =>
+              changePrefs({ ...prefs, theme: nextTheme(prefs.theme) })
+            }
+          >
+            {prefs.theme === "light" ? (
+              <Sun size={16} />
+            ) : prefs.theme === "contrast" ? (
+              <Contrast size={16} />
+            ) : (
+              <Moon size={16} />
+            )}
           </button>
           <button onClick={() => setPalette(true)}>
             <Search size={14} />
