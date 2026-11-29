@@ -117,6 +117,16 @@ export type Job = JobBase &
       }
     | { kind: "analyze"; result: Analysis | null }
     | {
+        kind: "tighten";
+        result:
+          | (AudioResult & {
+              regions: number;
+              duration_before: number;
+              removed_seconds: number;
+            })
+          | null;
+      }
+    | {
         kind: "transcribe";
         result: {
           transcript_id: string;

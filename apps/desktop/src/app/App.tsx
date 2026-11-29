@@ -370,6 +370,18 @@ function AppContent() {
                           "analysisQueued",
                         )
                       }
+                      onTighten={(options) =>
+                        asset &&
+                        void operation(
+                          () =>
+                            request(
+                              "POST",
+                              `/v1/assets/${asset.id}/tighten`,
+                              options,
+                            ),
+                          "analysisQueued",
+                        )
+                      }
                       onTrash={() =>
                         asset &&
                         void operation(

@@ -673,4 +673,12 @@ export const pl: Record<Key, string> = {
   translateHint: "Whisper zapisze angielską transkrypcję mowy w dowolnym języku.",
   skipSilence: "Pomijaj ciszę",
   skipSilenceHint: "Wykrywanie mowy pomija długie pauzy i ogranicza zmyślony tekst w cichych fragmentach.",
+  tightenPauses: "Skróć pauzy",
+  tightenHint: "Tworzy nowy plik ze skróconymi długimi pauzami. Oryginał pozostaje bez zmian.",
+  silenceThreshold: "Cisza poniżej",
+  minimumPause: "Skracaj pauzy dłuższe niż",
+  pauseToKeep: "Zostaw pauzy długości",
+  createTightenedCopy: "Utwórz skróconą kopię",
+  tighten: "Skracanie pauz",
+  invalid_silence_options: "Sprawdź próg ciszy i długości pauz.",
 };

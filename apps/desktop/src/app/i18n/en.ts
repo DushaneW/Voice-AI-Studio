@@ -667,4 +667,12 @@ export const en = {
   translateHint: "Whisper writes an English transcript of speech in any language.",
   skipSilence: "Skip silence",
   skipSilenceHint: "Voice activity detection skips long pauses and reduces invented text in silent parts.",
+  tightenPauses: "Shorten pauses",
+  tightenHint: "Creates a new file with long pauses shortened. The original stays unchanged.",
+  silenceThreshold: "Silence below",
+  minimumPause: "Shorten pauses longer than",
+  pauseToKeep: "Leave pauses of",
+  createTightenedCopy: "Create shortened copy",
+  tighten: "Shorten pauses",
+  invalid_silence_options: "Check the silence threshold and pause lengths.",
 } as const;
