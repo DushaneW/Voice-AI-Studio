@@ -140,8 +140,7 @@
 }
 
 /* ---------- Models ---------- */
-.model-card h2,
-.model-card h3 {
+.model-card h2 {
   margin-top: 0;
 }
 .model-card progress {
@@ -462,7 +461,7 @@
   background: var(--accent-surface);
   color: var(--accent-text);
 }
-.marker-list h3 {
+.marker-list h2 {
   margin: 0 0 var(--space-3);
 }
 .marker-list .toolbar {
@@ -565,4 +564,12 @@
 }
 .tighten-panel p {
   margin-top: 0;
+}
+.arrange-markers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 5;
 }

@@ -329,6 +329,10 @@ export function ArrangeView({
                 {tick.major && formatTimecode(tick.time, step)}
               </span>
             ))}
+          </div>
+          {/* Marker flags sit over the ruler but outside the slider, so the
+              slider contains no nested interactive elements. */}
+          <div className="arrange-markers">
             {markers.map((marker) => (
               <button
                 key={marker.id}
