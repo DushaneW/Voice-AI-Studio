@@ -35,7 +35,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy -p nexus-supervisor -- -D warnings
       - run: NEXUS_TEST_PYTHON="$(command -v python)" cargo test -p nexus-supervisor -- --include-ignored
-      - run: npm ci && npm run lint && npm test && npm run build
+      - run: npm ci && npm run format:check && npm run lint && npm test && npm run build
         working-directory: apps/desktop
   packaged-core:
     strategy:
