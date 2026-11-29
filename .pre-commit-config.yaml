@@ -1,0 +1,35 @@
+# Optional local hooks: `pip install pre-commit && pre-commit install`.
+# They run the same formatters and linters as CI, on staged files only.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^runtime/
+      - id: ruff-format
+        files: ^runtime/
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+        exclude: ^(docs/images/|apps/desktop/src-tauri/icons/|apps/desktop/package-lock\.json)
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier (apps/desktop)
+        entry: npx --prefix apps/desktop prettier --write --ignore-unknown
+        language: system
+        files: ^apps/desktop/
+        exclude: ^apps/desktop/(src-tauri/gen|dist)/
+      - id: openapi
+        name: OpenAPI reference is current
+        entry: python scripts/export_openapi.py --check
+        language: system
+        files: ^runtime/nexus_runtime/api\.py$
+        pass_filenames: false
