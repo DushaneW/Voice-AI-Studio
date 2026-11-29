@@ -32,6 +32,8 @@
 
 /* ---------- Active session card ---------- */
 .session-note {
+  display: flex;
+  align-items: center;
   gap: var(--space-4);
   padding: var(--space-5);
   margin-bottom: var(--space-8);
@@ -54,12 +56,20 @@
   color: var(--accent);
   background: var(--accent-surface);
 }
+.session-note p {
+  margin: 4px 0 0;
+}
+.session-note button {
+  margin-left: auto;
+}
 .session-note strong {
   font-size: var(--text-md);
 }
 
 /* ---------- Empty states ---------- */
 .empty {
+  text-align: center;
+  color: var(--muted);
   display: grid;
   justify-items: center;
   padding: var(--space-10) var(--space-6);
@@ -81,12 +91,15 @@
   font-size: var(--text-lg);
 }
 .empty p {
+  margin: 0;
   max-width: 380px;
   font-size: var(--text-sm);
 }
 
 /* ---------- Tables ---------- */
 table {
+  width: 100%;
+  text-align: left;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -122,6 +135,9 @@ tbody tr:last-child td {
 }
 .preferences > label,
 .preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-4) 0;
   border-bottom: 1px solid var(--border);
@@ -144,15 +160,52 @@ tbody tr:last-child td {
   gap: var(--space-3);
 }
 .diagnostic-grid strong {
+  display: block;
+  margin-top: var(--space-2);
+  line-height: 1.4;
   font-size: var(--text-xl);
   font-weight: 650;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
+.swatches {
+  display: flex;
+  gap: var(--space-2);
+}
 .swatch {
-  min-height: 0;
   flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  background: var(--swatch);
+}
+.swatch:hover:not(:disabled) {
+  background: var(--swatch);
+}
+.swatch[aria-checked="true"] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--swatch);
+}
+.swatch-mint {
+  --swatch: #7fdcaa;
+}
+.swatch-violet {
+  --swatch: #b9a2ff;
+}
+.swatch-amber {
+  --swatch: #f2c063;
+}
+.swatch-sky {
+  --swatch: #7cc4fa;
+}
+.swatch-rose {
+  --swatch: #f59ab4;
 }
 /* Checkbox-first rows read label → control like every other preference. */
 .preferences > label:has(> input[type="checkbox"]:first-child) {
