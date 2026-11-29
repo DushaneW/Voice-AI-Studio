@@ -17,7 +17,7 @@ import { Timeline } from "../features/timeline/Timeline";
 import { Models } from "../features/models/Models";
 import { Speech } from "../features/speech/Speech";
 import { Transcription } from "../features/speech/Transcription";
-import { AudioLines, Contrast, Moon, Plus, Search, Sun } from "lucide-react";
+import { AudioLines, Contrast, Moon, Plus, Search, Sun, X } from "lucide-react";
 import { nextTheme } from "./appearance";
 import { Sidebar } from "../components/shell/Sidebar";
 import { Inspector } from "../components/shell/Inspector";
@@ -539,7 +539,7 @@ function AppContent() {
           <div className="toast" role="status">
             {notice}
             <button aria-label={t("dismiss")} onClick={() => setNotice("")}>
-              ×
+              <X size={14} />
             </button>
           </div>
         )}

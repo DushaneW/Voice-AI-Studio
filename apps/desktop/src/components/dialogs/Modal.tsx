@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
 export function Modal({
   title,
   closeLabel,
@@ -20,8 +21,8 @@ export function Modal({
     <dialog ref={ref} onCancel={onClose} aria-label={title}>
       <header>
         <h2>{title}</h2>
-        <button aria-label={closeLabel} onClick={onClose}>
-          ×
+        <button type="button" aria-label={closeLabel} onClick={onClose}>
+          <X size={16} />
         </button>
       </header>
       {children}
