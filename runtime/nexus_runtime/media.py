@@ -81,9 +81,15 @@ def analyze(path: Path, progress, cancelled) -> dict:
             frames_read += frames
             progress(min(1.0, frames_read / info["frames"]))
     rms = math.sqrt(square_sum / sample_count) if sample_count else 0
+    loudness = None
+    if info["channels"] <= 2:
+        from .loudness import measure
+
+        loudness = measure(path)["integrated_lufs"]
     return dict(
         peaks=bins,
         peak_dbfs=20 * math.log10(peak / 32768.0) if peak else None,
         rms_dbfs=20 * math.log10(rms) if rms else None,
+        integrated_lufs=loudness,
         **info,
     )

@@ -56,6 +56,7 @@ def test_full_project_import_analyze_playback_flow(client, tmp_path):
     assert jobs[0]["state"] == "completed"
     assert 0 < len(jobs[0]["result"]["peaks"]) <= 640
     assert -7 < jobs[0]["result"]["peak_dbfs"] < -6
+    assert "integrated_lufs" in jobs[0]["result"]
     response = client.get(f"/v1/assets/{asset['id']}/audio")
     assert response.content[:4] == b"RIFF"
     assert client.get("/v1/projects").json()[0]["asset_count"] == 1
@@ -153,6 +154,7 @@ def test_silence_and_cancellation(tmp_path):
         w.writeframes(bytes(4800))
     r = analyze(p, lambda _: None, lambda: False)
     assert r["peak_dbfs"] is None and r["rms_dbfs"] is None
+    assert r["integrated_lufs"] is None
     with pytest.raises(InterruptedError):
         analyze(p, lambda _: None, lambda: True)
 
