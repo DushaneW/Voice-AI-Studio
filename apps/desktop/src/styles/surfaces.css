@@ -484,3 +484,32 @@ tbody tr:last-child td {
     grid-template-columns: 1fr;
   }
 }
+
+td small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.job-task {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.job-task strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.job-task small {
+  grid-column: 1;
+}
+.job-task .job-open {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  order: 2;
+  min-height: 28px;
+  font-size: var(--text-xs);
+}
+.job-open[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}

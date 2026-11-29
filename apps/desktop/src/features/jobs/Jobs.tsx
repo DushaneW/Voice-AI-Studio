@@ -97,22 +97,26 @@ export function Jobs({
             <tbody>
               {displayed.map((j) => (
                 <tr key={j.id}>
-                  <td>
+                  <td className="job-task">
                     <button
+                      className="job-open"
+                      aria-expanded={selected === j.id}
                       onClick={() =>
                         setSelected(selected === j.id ? null : j.id)
                       }
                     >
                       {t("open")}
                     </button>
-                    {assets.find((a) => a.id === j.asset_id)?.name ??
-                      t(
-                        j.kind === "transcribe"
-                          ? "transcription"
-                          : j.kind === "analyze"
-                            ? "analyze"
-                            : j.kind,
-                      )}
+                    <strong>
+                      {assets.find((a) => a.id === j.asset_id)?.name ??
+                        t(
+                          j.kind === "transcribe"
+                            ? "transcription"
+                            : j.kind === "analyze"
+                              ? "analyze"
+                              : j.kind,
+                        )}
+                    </strong>
                     {j.kind === "model_operation" && (
                       <small>
                         {j.model_id ?? j.result?.model_id} ·{" "}
