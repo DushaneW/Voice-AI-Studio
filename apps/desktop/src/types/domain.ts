@@ -117,6 +117,16 @@ export type Job = JobBase &
       }
     | { kind: "analyze"; result: Analysis | null }
     | {
+        kind: "encode";
+        result: {
+          file_name: string;
+          extension: string;
+          format: string;
+          bytes: number;
+          loudness_after?: number | null;
+        } | null;
+      }
+    | {
         kind: "tighten";
         result:
           | (AudioResult & {

@@ -1,5 +1,5 @@
 import { JobEvents } from "./JobEvents";
-import { request } from "../../services/runtime";
+import { request, saveExport } from "../../services/runtime";
 import { useEffect, useState } from "react";
 import type { Job, Asset } from "../../types/domain";
 import { en, type Key } from "../../app/i18n";
@@ -152,6 +152,21 @@ export function Jobs({
                     </span>
                   </td>
                   <td>
+                    {j.kind === "encode" &&
+                      j.state === "completed" &&
+                      j.result && (
+                        <button
+                          className="primary"
+                          onClick={() => {
+                            const name = j.result!.file_name;
+                            saveExport(j.id, name).catch((error) =>
+                              onError(String(error)),
+                            );
+                          }}
+                        >
+                          {t("saveFile")}
+                        </button>
+                      )}
                     {j.kind === "duplicate_project" && j.result && (
                       <button
                         onClick={() => onOpenProject?.(j.result!.project_id)}
