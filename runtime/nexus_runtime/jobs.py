@@ -20,6 +20,14 @@ from .waveforms import cached_analysis
 LANES = ("models", "media")
 
 
+def speech_asset_name(options):
+    """Readable WAV name from the synthesised text or the first script line."""
+    if options.get("script"):
+        first = options["script"][0]["text"]
+        return "Dialogue - " + " ".join(first.split())[:80] + ".wav"
+    return "Speech - " + " ".join(options["text"].split())[:80] + ".wav"
+
+
 class JobRunner:
     def __init__(self, core: Core, models=None):
         self.core = core
@@ -256,9 +264,7 @@ class JobRunner:
                         result["asset_id"] = self.core.import_file(
                             job["project_id"],
                             temporary,
-                            "Speech - "
-                            + " ".join(options["text"].split())[:80]
-                            + ".wav",
+                            speech_asset_name(options),
                         )["id"]
                     finally:
                         temporary.unlink(missing_ok=True)
