@@ -252,3 +252,35 @@ def test_render_job_normalizes_loudness_when_requested(tmp_path):
     assert done["result"]["loudness_before"] < -25
     mixed = core.asset_path(done["result"]["asset_id"])
     assert measure(mixed)["integrated_lufs"] == pytest.approx(-16, abs=0.15)
+
+
+def test_timeline_document_keeps_sorted_markers_and_loudness_target(tmp_path):
+    from nexus_runtime.errors import DomainError
+
+    core, project, clip = setup(tmp_path)
+    saved = core.save_document(
+        project["id"],
+        "timeline",
+        {
+            "clips": [clip],
+            "loudness_target": -16,
+            "markers": [
+                {"id": "b", "time": 0.15, "label": "Outro"},
+                {"id": "a", "time": 0.05, "label": "Intro"},
+            ],
+        },
+        0,
+    )
+    content = core.document(project["id"], "timeline")["content"]
+    assert [m["id"] for m in content["markers"]] == ["a", "b"]
+    assert content["loudness_target"] == -16
+    for bad in (
+        {"markers": [{"id": "x", "time": -1}]},
+        {"markers": [{"id": "x", "time": 1}, {"id": "x", "time": 2}]},
+        {"markers": [{"id": "x", "time": 1, "label": "a\nb"}]},
+        {"markers": [{"id": "x", "time": 1, "color": "red"}]},
+        {"markers": "nope"},
+        {"loudness_target": -3},
+    ):
+        with pytest.raises(DomainError):
+            core.save_document(project["id"], "timeline", bad, saved["revision"])

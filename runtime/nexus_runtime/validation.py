@@ -61,6 +61,36 @@ def merge_transcript_edit(original, edited, duration):
     return result
 
 
+def validate_markers(markers):
+    """Timeline markers: up to 200 labelled positions, sorted by time."""
+    if not isinstance(markers, list) or len(markers) > 200:
+        raise DomainError("invalid_markers")
+    seen = set()
+    result = []
+    for marker in markers:
+        if not isinstance(marker, dict) or set(marker) - {"id", "time", "label"}:
+            raise DomainError("invalid_markers")
+        identifier, time, label = (
+            marker.get("id"),
+            marker.get("time"),
+            marker.get("label", ""),
+        )
+        if (
+            not isinstance(identifier, str)
+            or not 1 <= len(identifier) <= 80
+            or identifier in seen
+            or not number(time)
+            or not 0 <= time <= 3600
+            or not isinstance(label, str)
+            or len(label) > 120
+            or any(ord(char) < 32 for char in label)
+        ):
+            raise DomainError("invalid_markers")
+        seen.add(identifier)
+        result.append({"id": identifier, "time": float(time), "label": label})
+    return sorted(result, key=lambda item: item["time"])
+
+
 def validate_document(core, project_id, kind, content):
     import json
 
@@ -148,9 +178,13 @@ def validate_document(core, project_id, kind, content):
         if normalized:
             validate(normalized, core, project_id)
         tracks = validate_tracks(content.get("tracks"), normalized)
+        markers = validate_markers(content.get("markers", []))
+        if content.get("loudness_target") not in (None, -14, -16, -19, -23):
+            raise DomainError("invalid_loudness_target")
         return {
             **content,
             "clips": normalized,
+            **({"markers": markers} if "markers" in content else {}),
             **({"tracks": list(tracks.values())} if "tracks" in content else {}),
         }
     chapters = content.get("chapters", [])
