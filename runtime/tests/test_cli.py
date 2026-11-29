@@ -73,3 +73,27 @@ def test_cli_measures_and_normalizes_loudness_into_a_new_file(tmp_path):
     assert json.loads(repeat.stderr)["error"] == "output_exists"
     missing = cli(root, "loudness", asset["id"], "--normalize", "-16")
     assert json.loads(missing.stderr)["error"] == "output_required"
+
+
+def test_cli_tighten_imports_a_shortened_copy(tmp_path):
+    import wave
+
+    import numpy as np
+
+    source = tmp_path / "pauses.wav"
+    tone = 0.3 * np.sin(np.arange(24000) / 24000 * 2 * np.pi * 220)
+    with wave.open(str(source), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(24000)
+        signal = np.concatenate([tone, np.zeros(24000 * 3), tone])
+        out.writeframes((signal * 32767).astype("<i2").tobytes())
+    root = tmp_path / "data"
+    project = result(cli(root, "projects", "create", "Tighten"))
+    asset = result(cli(root, "import", project["id"], source))
+    tightened = result(cli(root, "tighten", asset["id"], "--keep", "0.4"))
+    assert tightened["regions"] == 1
+    assert tightened["duration"] < 2.5
+    assert tightened["asset_id"] != asset["id"]
+    bad = cli(root, "tighten", asset["id"], "--threshold-db", "5")
+    assert json.loads(bad.stderr)["error"] == "invalid_silence_options"

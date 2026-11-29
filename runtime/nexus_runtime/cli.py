@@ -49,6 +49,13 @@ def parser():
         help="Write a copy normalized to this LUFS target (requires --output)",
     )
     loudness.add_argument("--output", type=Path)
+    tighten = commands.add_parser(
+        "tighten", help="Import a copy of an asset with long pauses shortened"
+    )
+    tighten.add_argument("asset_id")
+    tighten.add_argument("--threshold-db", type=float, default=-45)
+    tighten.add_argument("--min-silence", type=float, default=0.8)
+    tighten.add_argument("--keep", type=float, default=0.3)
     backup = commands.add_parser("backup")
     backup.add_argument("project_id")
     backup.add_argument(
@@ -256,6 +263,27 @@ def dispatch(core, args):
                 args.output.unlink(missing_ok=True)
                 raise
         return backup
+    if args.command == "tighten":
+        from .silence import describe, tighten
+
+        asset = core.asset(args.asset_id)
+        temporary = core.db.root / f"cli-tighten-{uuid.uuid4()}.wav"
+        try:
+            result = tighten(
+                core.asset_path(asset["id"]),
+                temporary,
+                args.threshold_db,
+                args.min_silence,
+                args.keep,
+                lambda _: None,
+                lambda: False,
+            )
+            created = core.import_file(
+                asset["project_id"], temporary, describe(asset["name"])
+            )
+        finally:
+            temporary.unlink(missing_ok=True)
+        return {**result, "asset_id": created["id"]}
     if args.command == "loudness":
         from .loudness import measure, normalize
 
