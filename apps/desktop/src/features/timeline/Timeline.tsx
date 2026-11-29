@@ -112,6 +112,17 @@ export function Timeline({
     });
     setDirty(true);
   }
+  function addMarker() {
+    if (saving || !loaded || markers.length >= 200) return;
+    setMarkers([
+      ...markers,
+      {
+        id: crypto.randomUUID(),
+        time: Math.round(cursor * 1000) / 1000,
+        label: `${t("markers")} ${markers.length + 1}`,
+      },
+    ]);
+  }
   function jumpMarker(direction: 1 | -1) {
     const target =
       direction > 0
@@ -370,6 +381,65 @@ export function Timeline({
           enabled: !!clipboard,
           run: pasteClip,
         },
+        // DAW-style single keys; ignored while typing in a field.
+        {
+          id: "timeline-split",
+          label: "splitClip",
+          shortcut: "s",
+          enabled: !!selected && !saving,
+          run: () => editSelected("split"),
+        },
+        {
+          id: "timeline-duplicate",
+          label: "duplicateClip",
+          shortcut: "mod+d",
+          enabled: !!selected && !saving,
+          run: () => editSelected("duplicate"),
+        },
+        {
+          id: "timeline-marker",
+          label: "addMarker",
+          shortcut: "m",
+          enabled: loaded && !saving,
+          run: addMarker,
+        },
+        {
+          id: "timeline-previous-marker",
+          label: "previousMarker",
+          shortcut: "[",
+          run: () => jumpMarker(-1),
+        },
+        {
+          id: "timeline-next-marker",
+          label: "nextMarker",
+          shortcut: "]",
+          run: () => jumpMarker(1),
+        },
+        {
+          id: "timeline-zoom-in",
+          label: "zoomIn",
+          shortcut: "=",
+          run: () => setZoom(stepZoom(zoom, 1)),
+        },
+        {
+          id: "timeline-zoom-out",
+          label: "zoomOut",
+          shortcut: "-",
+          run: () => setZoom(stepZoom(zoom, -1)),
+        },
+        {
+          id: "timeline-start",
+          label: "editCursor",
+          shortcut: "home",
+          run: () => seek(0),
+        },
+        {
+          id: "timeline-deselect",
+          label: "close",
+          shortcut: "escape",
+          enabled: selectedClip !== null,
+          run: () => setSelectedClip(null),
+        },
       ]);
     }
     window.addEventListener("keydown", keyboard);
@@ -573,16 +643,8 @@ export function Timeline({
         <span className="toolbar-divider" />
         <button
           disabled={saving || !loaded || markers.length >= 200}
-          onClick={() =>
-            setMarkers([
-              ...markers,
-              {
-                id: crypto.randomUUID(),
-                time: Math.round(cursor * 1000) / 1000,
-                label: `${t("markers")} ${markers.length + 1}`,
-              },
-            ])
-          }
+          title={`${t("addMarker")} (M)`}
+          onClick={addMarker}
         >
           <Flag size={15} />
           {t("addMarker")}
