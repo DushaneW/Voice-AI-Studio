@@ -158,3 +158,119 @@ tbody tr:last-child td {
 .preferences > label:has(> input[type="checkbox"]:first-child) {
   flex-direction: row-reverse;
 }
+
+/* ---------- Project cards ---------- */
+.project-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+.project-card {
+  position: relative;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+.project-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md), var(--highlight);
+}
+.project-card .project-open {
+  display: grid;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  transform: none;
+}
+.project-card .project-open:hover {
+  background: none;
+}
+.project-card h3 {
+  margin: var(--space-2) 0 0;
+  padding-right: 64px;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+.project-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: hsl(var(--hue) 70% 85%);
+  background: linear-gradient(
+    135deg,
+    hsl(var(--hue) 45% 32%),
+    hsl(calc(var(--hue) + 40) 45% 22%)
+  );
+}
+:root[data-theme="light"] .project-avatar {
+  color: hsl(var(--hue) 55% 25%);
+  background: linear-gradient(
+    135deg,
+    hsl(var(--hue) 70% 88%),
+    hsl(calc(var(--hue) + 40) 70% 80%)
+  );
+}
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.project-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.project-card small {
+  font-size: var(--text-xs);
+  color: var(--subtle);
+}
+.mini-wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin: var(--space-2) 0 var(--space-1);
+  opacity: 0.55;
+  transition: opacity var(--duration-base) ease;
+}
+.mini-wave i {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.project-card:hover .mini-wave {
+  opacity: 0.9;
+}
+.project-actions {
+  position: absolute;
+  top: var(--panel-pad);
+  right: var(--panel-pad);
+  display: flex;
+  gap: var(--space-1);
+}
+.project-actions > button,
+.project-actions .menu > button {
+  min-height: 30px;
+  width: 30px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+.project-actions > button[aria-pressed="true"] {
+  color: var(--warning);
+}
