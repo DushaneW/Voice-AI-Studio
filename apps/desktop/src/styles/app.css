@@ -795,3 +795,44 @@ textarea {
     grid-column: 1 / -1;
   }
 }
+
+.preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hover);
+}
+.swatches {
+  display: flex;
+  gap: var(--space-2);
+}
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  background: var(--swatch);
+}
+.swatch[aria-checked="true"] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--swatch);
+}
+.swatch-mint {
+  --swatch: #7fdcaa;
+}
+.swatch-violet {
+  --swatch: #b9a2ff;
+}
+.swatch-amber {
+  --swatch: #f2c063;
+}
+.swatch-sky {
+  --swatch: #7cc4fa;
+}
+.swatch-rose {
+  --swatch: #f59ab4;
+}
