@@ -14,6 +14,7 @@ import type {
 import { translator, type Key, en } from "./i18n";
 import { isWorkspaceEnabled, visibleWorkspace } from "./features";
 import { runShortcut, type Command } from "./commands/registry";
+import { applyAppearance } from "./appearance";
 export function useWorkstation() {
   const editorCommands = useEditorCommands();
   const guard = useNavigationGuard();
@@ -31,19 +32,24 @@ export function useWorkstation() {
     inspector: true,
   });
   useEffect(() => {
-    const media = window.matchMedia?.("(prefers-color-scheme: light)");
-    function applyTheme() {
-      document.documentElement.dataset.theme =
-        prefs.theme === "system"
-          ? media?.matches
-            ? "light"
-            : "dark"
-          : (prefs.theme ?? "dark");
+    const light = window.matchMedia?.("(prefers-color-scheme: light)");
+    const contrast = window.matchMedia?.("(prefers-contrast: more)");
+    function apply() {
+      applyAppearance(
+        document.documentElement,
+        { theme: prefs.theme, accent: prefs.accent, density: prefs.density },
+        !!light?.matches,
+        !!contrast?.matches,
+      );
     }
-    applyTheme();
-    media?.addEventListener("change", applyTheme);
-    return () => media?.removeEventListener("change", applyTheme);
-  }, [prefs.theme]);
+    apply();
+    light?.addEventListener("change", apply);
+    contrast?.addEventListener("change", apply);
+    return () => {
+      light?.removeEventListener("change", apply);
+      contrast?.removeEventListener("change", apply);
+    };
+  }, [prefs.theme, prefs.accent, prefs.density]);
   const [jobTarget, setJobTarget] = useState<string | null>(null);
   function openJob(id: string) {
     guard.confirm(() => {
