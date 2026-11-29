@@ -7,5 +7,8 @@ export default defineConfig({
   clearScreen: false,
   test: {
     setupFiles: ["./src/test/setup.ts"],
+    // The transcript editor tests render ~1000 segments in jsdom; under a
+    // full parallel run on Windows they can exceed the 5 s default.
+    testTimeout: 15000,
   },
 });
