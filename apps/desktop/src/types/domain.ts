@@ -36,6 +36,8 @@ export interface Analysis {
   peaks: number[];
   peak_dbfs: number | null;
   rms_dbfs: number | null;
+  /** Integrated loudness (EBU R128); absent in results from older runtimes. */
+  integrated_lufs?: number | null;
 }
 export interface TranscriptSegment {
   speaker?: string | null;

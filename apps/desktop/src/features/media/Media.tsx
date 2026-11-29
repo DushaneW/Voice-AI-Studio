@@ -122,6 +122,13 @@ export function Media({
               <p>
                 {t("peak")}: {result.peak_dbfs?.toFixed(2) ?? t("silence")} dBFS
                 · {t("rms")}: {result.rms_dbfs?.toFixed(2) ?? t("silence")} dBFS
+                {result.integrated_lufs !== undefined && (
+                  <>
+                    {" "}
+                    · {t("integratedLoudness")}:{" "}
+                    {result.integrated_lufs?.toFixed(1) ?? t("silence")} LUFS
+                  </>
+                )}
               </p>
             </>
           ) : (
