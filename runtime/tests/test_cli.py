@@ -97,3 +97,24 @@ def test_cli_tighten_imports_a_shortened_copy(tmp_path):
     assert tightened["asset_id"] != asset["id"]
     bad = cli(root, "tighten", asset["id"], "--threshold-db", "5")
     assert json.loads(bad.stderr)["error"] == "invalid_silence_options"
+
+
+def test_cli_exports_assets_with_a_preset(tmp_path):
+    import shutil
+
+    import pytest
+
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("FFmpeg is not installed")
+    root = tmp_path / "data"
+    project = result(cli(root, "projects", "create", "Deliver"))
+    asset = result(cli(root, "import", project["id"], wav(tmp_path / "tone.wav")))
+    out = tmp_path / "out"
+    exported = result(
+        cli(root, "export", asset["id"], "--preset", "archive", "--output-dir", out)
+    )
+    assert exported[0]["format"] == "flac"
+    assert (out / "tone.flac").stat().st_size > 0
+    assert sorted(p.name for p in out.iterdir()) == ["tone.flac"]
+    again = cli(root, "export", asset["id"], "--preset", "archive", "--output-dir", out)
+    assert json.loads(again.stderr)["error"] == "output_exists"

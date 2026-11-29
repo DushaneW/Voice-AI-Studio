@@ -56,6 +56,14 @@ def parser():
     tighten.add_argument("--threshold-db", type=float, default=-45)
     tighten.add_argument("--min-silence", type=float, default=0.8)
     tighten.add_argument("--keep", type=float, default=0.3)
+    export = commands.add_parser(
+        "export", help="Encode assets with a delivery preset into a folder"
+    )
+    export.add_argument("asset_ids", nargs="+")
+    export.add_argument("--output-dir", type=Path, required=True)
+    export.add_argument("--preset", default="podcast")
+    export.add_argument("--format")
+    export.add_argument("--bitrate", type=int)
     backup = commands.add_parser("backup")
     backup.add_argument("project_id")
     backup.add_argument(
@@ -263,6 +271,39 @@ def dispatch(core, args):
                 args.output.unlink(missing_ok=True)
                 raise
         return backup
+    if args.command == "export":
+        from .encode import FORMATS, encode, resolve
+
+        options = {
+            "preset": args.preset,
+            "format": args.format,
+            "bitrate": args.bitrate,
+        }
+        settings = resolve(options)
+        extension = FORMATS[settings["format"]][0]
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        results = []
+        for identifier in args.asset_ids:
+            asset = core.asset(identifier)
+            stem = asset["name"].rsplit(".", 1)[0] or "audio"
+            target = args.output_dir / f"{stem}.{extension}"
+            if target.exists():
+                raise FileExistsError(target)
+            partial = target.with_name(target.name + ".partial")
+            try:
+                result = encode(
+                    core.asset_path(asset["id"]),
+                    partial,
+                    options,
+                    lambda _: None,
+                    lambda: False,
+                    title=stem,
+                )
+                partial.replace(target)
+            finally:
+                partial.unlink(missing_ok=True)
+            results.append({**result, "asset_id": asset["id"], "output": str(target)})
+        return results
     if args.command == "tighten":
         from .silence import describe, tighten
 
