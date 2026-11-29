@@ -630,7 +630,6 @@ export const pl: Record<Key, string> = {
   screenFailedDetail: "Twoje projekty i pliki są bezpieczne. Spróbuj ponownie albo przejdź do innego obszaru.",
   tryAgain: "Spróbuj ponownie",
   moreActions: "Więcej akcji",
-  projectCount: "Projekty: {count}",
   audioLibrary: "Biblioteka audio",
   activeJobs: "Aktywne zadania",
   ofDisk: "dysku wolne",

@@ -624,7 +624,6 @@ export const en = {
   screenFailedDetail: "Your projects and files are safe. Try again, or switch to another workspace.",
   tryAgain: "Try again",
   moreActions: "More actions",
-  projectCount: "{count} projects",
   audioLibrary: "Audio library",
   activeJobs: "Active jobs",
   ofDisk: "of disk free",
