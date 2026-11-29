@@ -27,6 +27,13 @@
   with a −1 dBFS peak ceiling.
 - Live output level meter with peak hold during timeline playback.
 - `docs/CLI.md` reference (the README already linked to it).
+- Speech synthesis dialogue mode: write a "Speaker: line" script, cast a voice
+  per speaker and set the pause between lines; one WAV is produced.
+- Kokoro voice blending: mix a second voice into the main one (5–95 %).
+- Transcription can translate any language to English and skip silence with
+  voice activity detection; translated transcripts keep the source language.
+- "Shorten pauses": create a copy of a recording with long silences shortened
+  (click-free cuts), from the Media screen or `nexus tighten`.
 
 ### Fixed
 - The waveform cache dropped loudness results; cache entries are now v2.

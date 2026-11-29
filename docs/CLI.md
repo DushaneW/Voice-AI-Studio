@@ -27,6 +27,7 @@ From a source checkout, run it as `python -m nexus_runtime.cli` from `runtime/`.
 | `analyze <asset_id>` | Measure peaks, RMS and integrated loudness, and store the result as a job. |
 | `loudness <asset_id>` | Print integrated loudness (LUFS) and sample peak (dBFS). |
 | `loudness <asset_id> --normalize <target> --output <file.wav>` | Write a loudness-normalized copy. The managed asset is never modified. |
+| `tighten <asset_id> [--threshold-db -45] [--min-silence 0.8] [--keep 0.3]` | Import a copy with pauses longer than `--min-silence` seconds shortened to `--keep` seconds. Audio below `--threshold-db` counts as silence. |
 | `backup <project_id> <output.nexus>` | Write a checksummed project archive. Existing files are never overwritten. |
 | `restore <archive.nexus>` | Restore an archive as a new project. |
 
@@ -52,7 +53,7 @@ with high peaks can therefore end up below the target; the result reports
 | `engines` | List registered inference engines and their operations. |
 | `models` | List models and installation state. |
 | `tts <project_id> (--text TEXT \| --text-file FILE) [--voice V] [--language L] [--speed S] [--model M] [--wait]` | Queue Kokoro speech synthesis. |
-| `transcribe <asset_id> [--language L] [--model M] [--device cpu\|cuda] [--wait]` | Queue Whisper transcription. |
+| `transcribe <asset_id> [--language L] [--model M] [--device cpu\|cuda] [--wait]` | Queue Whisper transcription. Translation and silence skipping are available in the app and the API (`task`, `skip_silence`). |
 | `jobs` | List jobs. |
 | `worker [--limit N]` | Run queued jobs until the queue is empty or `N` jobs finished. Exits `1` with `automation_failed` if any job failed. |
 
