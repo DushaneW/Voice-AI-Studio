@@ -15,6 +15,13 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // showModal() moves focus to the first focusable element (the close
+    // button), overriding React's autoFocus. Put it back on the first field.
+    dialog
+      ?.querySelector<HTMLElement>(
+        "[data-autofocus], input:not([type=hidden]):not([type=checkbox]), textarea",
+      )
+      ?.focus();
     return () => dialog?.close();
   }, []);
   return (
