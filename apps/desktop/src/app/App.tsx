@@ -24,6 +24,7 @@ import { Inspector } from "../components/shell/Inspector";
 import { CommandPalette } from "../components/shell/CommandPalette";
 import { Modal } from "../components/dialogs/Modal";
 import { ErrorBoundary } from "../components/shell/ErrorBoundary";
+import { Dashboard } from "../features/home/Dashboard";
 import { Projects } from "../features/projects/Projects";
 import { Media } from "../features/media/Media";
 import { Jobs } from "../features/jobs/Jobs";
@@ -227,6 +228,20 @@ function AppContent() {
                     </button>
                   )}
                 </header>
+                {page === "home" && (
+                  <Dashboard
+                    projects={projects}
+                    assets={assets}
+                    jobs={jobs}
+                    report={report}
+                    ready={ready}
+                    locale={prefs.language}
+                    t={t}
+                    onNavigate={navigate}
+                    onNewProject={newProject}
+                    onOpenJob={openJob}
+                  />
+                )}
                 {page === "home" && (
                   <div className="session-note">
                     <AudioLines size={24} />

@@ -631,4 +631,10 @@ export const pl: Record<Key, string> = {
   tryAgain: "Spróbuj ponownie",
   moreActions: "Więcej akcji",
   projectCount: "Projekty: {count}",
+  audioLibrary: "Biblioteka audio",
+  activeJobs: "Aktywne zadania",
+  ofDisk: "dysku wolne",
+  overview: "Przegląd",
+  quickActions: "Szybkie akcje",
+  recentActivity: "Ostatnia aktywność",
 };

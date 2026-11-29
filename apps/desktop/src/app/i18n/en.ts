@@ -625,4 +625,10 @@ export const en = {
   tryAgain: "Try again",
   moreActions: "More actions",
   projectCount: "{count} projects",
+  audioLibrary: "Audio library",
+  activeJobs: "Active jobs",
+  ofDisk: "of disk free",
+  overview: "Overview",
+  quickActions: "Quick actions",
+  recentActivity: "Recent activity",
 } as const;

@@ -21,12 +21,13 @@ afterEach(cleanup);
 describe("Disconnected desktop shell", () => {
   it("disables writes and shows no invented hardware readings", async () => {
     render(<App />);
+    // Header button and the dashboard quick action must both be disabled.
     await waitFor(() =>
       expect(
         screen
-          .getByRole("button", { name: "New project" })
-          .hasAttribute("disabled"),
-      ).toBe(true),
+          .getAllByRole("button", { name: "New project" })
+          .map((button) => button.hasAttribute("disabled")),
+      ).toEqual([true, true]),
     );
     expect(screen.getByText("CPU — · GPU —")).toBeTruthy();
     expect(screen.getByText(/Open NEXUS desktop/)).toBeTruthy();
