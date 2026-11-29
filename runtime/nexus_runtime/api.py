@@ -76,6 +76,17 @@ class JobInput(BaseModel):
     asset_id: str
 
 
+class ExportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    asset_ids: list[str] = Field(min_length=1, max_length=100)
+    preset: str | None = Field(default=None, max_length=40)
+    format: str | None = Field(default=None, max_length=10)
+    bitrate: int | None = None
+    sample_rate: int | None = None
+    channels: int | None = None
+    loudness_target: int | None = None
+
+
 class SilenceInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     threshold_db: float = Field(default=-45, ge=-80, le=-10, allow_inf_nan=False)
@@ -495,6 +506,52 @@ def create_app(root: Path, token: str) -> FastAPI:
         if data.keep > data.min_silence:
             raise DomainError("invalid_silence_options")
         return core.create_job(identifier, "tighten", data.model_dump())
+
+    @app.get("/v1/export-presets")
+    def export_presets():
+        from .encode import BITRATES, FORMATS, PRESETS
+
+        return {
+            "presets": PRESETS,
+            "formats": list(FORMATS),
+            "bitrates": list(BITRATES),
+        }
+
+    @app.post("/v1/exports", status_code=201)
+    def create_exports(data: ExportInput):
+        from .encode import resolve
+
+        options = data.model_dump(exclude={"asset_ids"})
+        resolve(options)
+        if len(set(data.asset_ids)) != len(data.asset_ids):
+            raise DomainError("duplicate_assets")
+        projects = {core.asset(identifier)["project_id"] for identifier in data.asset_ids}
+        if len(projects) != 1:
+            raise DomainError("asset_project_mismatch")
+        return [
+            core.create_job(identifier, "encode", options)
+            for identifier in data.asset_ids
+        ]
+
+    @app.get("/v1/exports/{identifier}/file")
+    def export_file(identifier: str):
+        job = core.job(identifier)
+        if job["kind"] != "encode" or job["state"] != "completed":
+            raise DomainError("export_not_ready")
+        result = job["result"]
+        path = core.db.root / "exports" / f"{job['id']}.{result['extension']}"
+        if not path.is_file() or path.is_symlink():
+            raise NotFound("export_missing")
+        return FileResponse(path, filename=result["file_name"])
+
+    @app.delete("/v1/exports/{identifier}", status_code=204)
+    def delete_export(identifier: str):
+        job = core.job(identifier)
+        if job["kind"] != "encode":
+            raise DomainError("export_not_ready")
+        for path in (core.db.root / "exports").glob(job["id"] + ".*"):
+            if path.is_file() and not path.is_symlink():
+                path.unlink(missing_ok=True)
 
     @app.get("/v1/jobs")
     def jobs():

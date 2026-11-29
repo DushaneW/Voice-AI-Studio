@@ -1,5 +1,6 @@
 import json
 import shutil
+import time
 import subprocess
 import wave
 
@@ -104,3 +105,50 @@ def test_cancel_leaves_no_files(tmp_path):
     with pytest.raises(InterruptedError):
         encode(source, target, {"preset": "podcast"}, lambda _: None, lambda: True)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["in.wav"]
+
+
+@needs_ffmpeg
+def test_export_api_encodes_streams_and_cleans_up(tmp_path):
+    from fastapi.testclient import TestClient
+    from nexus_runtime.api import create_app
+    from nexus_runtime.core import Core
+    from nexus_runtime.hygiene import cleanup
+
+    token = "t" * 43
+    app = create_app(tmp_path / "state", token)
+    with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as client:
+        project = client.post("/v1/projects", json={"name": "Export"}).json()
+        # A display name with characters that are invalid in file names.
+        asset = Core(tmp_path / "state").import_file(
+            project["id"], tone(tmp_path / "take.wav"), "Take: 1?.wav"
+        )
+        presets = client.get("/v1/export-presets").json()
+        assert "podcast" in presets["presets"] and "mp3" in presets["formats"]
+        bad = client.post("/v1/exports", json={"asset_ids": [asset["id"]], "format": "exe"})
+        assert bad.status_code == 409
+        created = client.post(
+            "/v1/exports", json={"asset_ids": [asset["id"]], "preset": "podcast"}
+        )
+        assert created.status_code == 201
+        job_id = created.json()[0]["id"]
+        assert client.get(f"/v1/exports/{job_id}/file").status_code == 409
+        for _ in range(500):
+            job = client.get("/v1/jobs").json()
+            state = next(j for j in job if j["id"] == job_id)["state"]
+            if state in {"completed", "failed"}:
+                break
+            time.sleep(0.02)
+        assert state == "completed"
+        response = client.get(f"/v1/exports/{job_id}/file")
+        assert response.status_code == 200
+        assert response.content[:3] == b"ID3" or response.content[:2] == b"\xff\xfb"
+        assert "Take_%201_.mp3" in response.headers["content-disposition"]
+        assert client.delete(f"/v1/exports/{job_id}").status_code == 204
+        assert client.get(f"/v1/exports/{job_id}/file").status_code == 404
+    exports = tmp_path / "state" / "exports"
+    leftover = exports / f"{job_id}.mp3"
+    leftover.write_bytes(b"x")
+    keep = exports / "notes.txt"
+    keep.write_bytes(b"user")
+    cleanup(tmp_path / "state")
+    assert not leftover.exists() and keep.exists()

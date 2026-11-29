@@ -10,6 +10,7 @@ running, which keeps the old guarantee that "install, then use" runs in order.
 from __future__ import annotations
 
 import json
+import re
 import threading
 
 from .core import Core, now
@@ -214,6 +215,27 @@ class JobRunner:
                     result = action(
                         self.core, self.models, job, options, progress, cancelled
                     )
+                elif job["kind"] == "encode":
+                    from .encode import FORMATS, encode, resolve
+
+                    asset = self.core.asset(job["asset_id"])
+                    extension = FORMATS[resolve(options)["format"]][0]
+                    folder = self.core.db.root / "exports"
+                    folder.mkdir(exist_ok=True)
+                    # Suggested download name only; strip characters that are
+                    # invalid in file names on any desktop platform.
+                    stem = re.sub(
+                        r'[\\/:*?"<>|\x00-\x1f]', "_", asset["name"].rsplit(".", 1)[0]
+                    ).strip(" .")[:120] or "audio"
+                    result = encode(
+                        self.core.asset_path(job["asset_id"]),
+                        folder / f"{identifier}.{extension}",
+                        options,
+                        progress,
+                        cancelled,
+                        title=stem,
+                    )
+                    result["file_name"] = f"{stem}.{extension}"
                 elif job["kind"] == "tighten":
                     from .silence import describe, tighten
 
