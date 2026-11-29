@@ -39,6 +39,13 @@
   overwriting; finished exports can also be saved from the job queue.
 - `nexus export` CLI command and an OpenAPI reference (`docs/API.md`,
   `docs/api/openapi.json`) that CI keeps in sync.
+- Accessibility: labelled landmarks, a consistent heading hierarchy, a
+  skip-to-content link, WCAG AA contrast for secondary text and no nested
+  controls in the timeline ruler. axe reports no violations on the main screens
+  in dark, light and high-contrast themes.
+- Quality gates: Playwright end-to-end and axe tests on demo mode, coverage
+  floors for frontend and runtime, Prettier check, CodeQL, Dependabot, issue
+  forms, a PR checklist, optional pre-commit hooks and LF line endings.
 - "Shorten pauses": create a copy of a recording with long silences shortened
   (click-free cuts), from the Media screen or `nexus tighten`.
 
