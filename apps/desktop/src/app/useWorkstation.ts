@@ -89,6 +89,15 @@ export function useWorkstation() {
   const [target, setTarget] = useState<Project | null>(null);
   const [name, setName] = useState("");
   const [notice, setNotice] = useState("");
+  // Toasts close on their own; long messages stay a little longer to be read.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(
+      () => setNotice(""),
+      Math.min(12000, 4000 + notice.length * 40),
+    );
+    return () => clearTimeout(timer);
+  }, [notice]);
   const t = translator(prefs.language),
     page = visibleWorkspace(prefs.workspace);
   const project = projects.find((p) => p.id === projectId) ?? null,
