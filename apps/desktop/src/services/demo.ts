@@ -367,6 +367,53 @@ export async function demoRequest<T>(
         trash_audio_bytes: 12 * 1048576,
       } as T;
     }
+    case "GET /v1/export-presets": {
+      const preset = (
+        format: string,
+        bitrate: number | null,
+        sample_rate: number | null,
+        channels: number | null,
+        loudness_target: number | null,
+      ) => ({ format, bitrate, sample_rate, channels, loudness_target });
+      return {
+        presets: {
+          podcast: preset("mp3", 128, 44100, null, -16),
+          podcast_mono: preset("mp3", 96, 44100, 1, -19),
+          video: preset("m4a", 192, 48000, 2, -14),
+          audiobook_acx: preset("mp3", 192, 44100, 1, -19),
+          broadcast: preset("wav", null, 48000, null, -23),
+          archive: preset("flac", null, null, null, null),
+        },
+        formats: ["mp3", "m4a", "ogg", "opus", "flac", "wav"],
+        bitrates: [64, 96, 128, 160, 192, 256, 320],
+      } as T;
+    }
+    case "POST /v1/exports": {
+      const input = body as { asset_ids: string[]; format?: string };
+      const extension = input.format ?? "mp3";
+      const created = input.asset_ids.map((assetId, index) => {
+        const asset = assets.find((item) => item.id === assetId);
+        const job = {
+          id: `j-export-${Date.now()}-${index}`,
+          kind: "encode",
+          project_id: asset?.project_id ?? null,
+          asset_id: assetId,
+          state: "completed",
+          progress: 1,
+          error: null,
+          created: new Date().toISOString(),
+          result: {
+            extension,
+            bytes: Math.round((asset?.duration ?? 1) * 16000),
+            file_name:
+              (asset?.name ?? "audio").replace(/\.wav$/, "") + "." + extension,
+          },
+        } as unknown as Job;
+        jobs.unshift(job);
+        return job;
+      });
+      return clone(created) as T;
+    }
     case "POST /v1/notifications/search":
       return { items: [], next_cursor: null, unread: 0 } as T;
     case "POST /v1/projects": {
