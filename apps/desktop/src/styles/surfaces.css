@@ -40,11 +40,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background:
-    linear-gradient(
-      120deg,
-      var(--accent-surface),
-      transparent 55%
-    ),
+    linear-gradient(120deg, var(--accent-surface), transparent 55%),
     var(--surface-raised);
   box-shadow: var(--shadow-sm), var(--highlight);
 }

@@ -627,7 +627,8 @@ export const pl: Record<Key, string> = {
   densityCompact: "Kompaktowa",
   switchTheme: "Zmień motyw",
   screenFailed: "Ten ekran napotkał problem",
-  screenFailedDetail: "Twoje projekty i pliki są bezpieczne. Spróbuj ponownie albo przejdź do innego obszaru.",
+  screenFailedDetail:
+    "Twoje projekty i pliki są bezpieczne. Spróbuj ponownie albo przejdź do innego obszaru.",
   tryAgain: "Spróbuj ponownie",
   moreActions: "Więcej akcji",
   audioLibrary: "Biblioteka audio",
@@ -653,7 +654,8 @@ export const pl: Record<Key, string> = {
   loudnessPodcast: "−16 LUFS (podcasty)",
   loudnessAudiobook: "−19 LUFS (audiobooki)",
   loudnessBroadcast: "−23 LUFS (EBU R128)",
-  invalid_markers: "Znaczniki muszą mieścić się w pierwszej godzinie i mieć krótkie, jednowierszowe etykiety.",
+  invalid_markers:
+    "Znaczniki muszą mieścić się w pierwszej godzinie i mieć krótkie, jednowierszowe etykiety.",
   invalid_loudness_target: "Wybierz jeden z obsługiwanych poziomów głośności.",
   clipInspector: "Zaznaczony klip",
   outputLevel: "Poziom wyjściowy",
@@ -670,11 +672,14 @@ export const pl: Record<Key, string> = {
   cast: "Obsada",
   pauseBetweenLines: "Pauza między kwestiami",
   translateToEnglish: "Przetłumacz na angielski",
-  translateHint: "Whisper zapisze angielską transkrypcję mowy w dowolnym języku.",
+  translateHint:
+    "Whisper zapisze angielską transkrypcję mowy w dowolnym języku.",
   skipSilence: "Pomijaj ciszę",
-  skipSilenceHint: "Wykrywanie mowy pomija długie pauzy i ogranicza zmyślony tekst w cichych fragmentach.",
+  skipSilenceHint:
+    "Wykrywanie mowy pomija długie pauzy i ogranicza zmyślony tekst w cichych fragmentach.",
   tightenPauses: "Skróć pauzy",
-  tightenHint: "Tworzy nowy plik ze skróconymi długimi pauzami. Oryginał pozostaje bez zmian.",
+  tightenHint:
+    "Tworzy nowy plik ze skróconymi długimi pauzami. Oryginał pozostaje bez zmian.",
   silenceThreshold: "Cisza poniżej",
   minimumPause: "Skracaj pauzy dłuższe niż",
   pauseToKeep: "Zostaw pauzy długości",
@@ -701,6 +706,7 @@ export const pl: Record<Key, string> = {
   presetAudiobook: "Audiobook (ACX)",
   presetBroadcast: "Emisja (EBU R128)",
   presetArchive: "Archiwum bezstratne",
-  ffmpeg_required: "Ten format wymaga FFmpeg. Zainstaluj go i uruchom NEXUS ponownie.",
+  ffmpeg_required:
+    "Ten format wymaga FFmpeg. Zainstaluj go i uruchom NEXUS ponownie.",
   encode_failed: "FFmpeg nie zdołał zakodować tego pliku.",
 };

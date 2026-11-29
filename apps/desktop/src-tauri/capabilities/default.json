@@ -1,11 +1,6 @@
 {
   "identifier": "main",
   "description": "Local main window only; native operations are mediated by Rust commands.",
-  "windows": [
-    "main"
-  ],
-  "permissions": [
-    "core:default",
-    "core:window:allow-destroy"
-  ]
+  "windows": ["main"],
+  "permissions": ["core:default", "core:window:allow-destroy"]
 }

@@ -11,7 +11,9 @@
     "tauri": "tauri",
     "desktop": "node ../../scripts/desktop_dev.mjs",
     "lint": "eslint .",
-    "demo": "vite --host 127.0.0.1 --mode demo"
+    "demo": "vite --host 127.0.0.1 --mode demo",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

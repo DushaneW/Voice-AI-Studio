@@ -621,7 +621,8 @@ export const en = {
   densityCompact: "Compact",
   switchTheme: "Switch theme",
   screenFailed: "This screen ran into a problem",
-  screenFailedDetail: "Your projects and files are safe. Try again, or switch to another workspace.",
+  screenFailedDetail:
+    "Your projects and files are safe. Try again, or switch to another workspace.",
   tryAgain: "Try again",
   moreActions: "More actions",
   audioLibrary: "Audio library",
@@ -647,7 +648,8 @@ export const en = {
   loudnessPodcast: "−16 LUFS (podcast)",
   loudnessAudiobook: "−19 LUFS (audiobook)",
   loudnessBroadcast: "−23 LUFS (EBU R128)",
-  invalid_markers: "Markers must be within the first hour and have short single-line labels.",
+  invalid_markers:
+    "Markers must be within the first hour and have short single-line labels.",
   invalid_loudness_target: "Choose one of the supported loudness targets.",
   clipInspector: "Selected clip",
   outputLevel: "Output level",
@@ -659,16 +661,19 @@ export const en = {
   blendWith: "Blend with",
   noBlend: "No blend",
   blendAmount: "Second voice",
-  dialogueScript: "Script (one \"Speaker: line\" per row)",
+  dialogueScript: 'Script (one "Speaker: line" per row)',
   dialoguePlaceholder: "Anna: Welcome to the show!\nBen: Thanks for having me.",
   cast: "Cast",
   pauseBetweenLines: "Pause between lines",
   translateToEnglish: "Translate to English",
-  translateHint: "Whisper writes an English transcript of speech in any language.",
+  translateHint:
+    "Whisper writes an English transcript of speech in any language.",
   skipSilence: "Skip silence",
-  skipSilenceHint: "Voice activity detection skips long pauses and reduces invented text in silent parts.",
+  skipSilenceHint:
+    "Voice activity detection skips long pauses and reduces invented text in silent parts.",
   tightenPauses: "Shorten pauses",
-  tightenHint: "Creates a new file with long pauses shortened. The original stays unchanged.",
+  tightenHint:
+    "Creates a new file with long pauses shortened. The original stays unchanged.",
   silenceThreshold: "Silence below",
   minimumPause: "Shorten pauses longer than",
   pauseToKeep: "Leave pauses of",
@@ -695,6 +700,7 @@ export const en = {
   presetAudiobook: "Audiobook (ACX)",
   presetBroadcast: "Broadcast (EBU R128)",
   presetArchive: "Lossless archive",
-  ffmpeg_required: "FFmpeg is required for this format. Install it and restart NEXUS.",
+  ffmpeg_required:
+    "FFmpeg is required for this format. Install it and restart NEXUS.",
   encode_failed: "FFmpeg could not encode this file.",
 } as const;

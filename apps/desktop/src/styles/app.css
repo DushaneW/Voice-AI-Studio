@@ -320,9 +320,15 @@ textarea {
   align-items: end;
   margin-bottom: 18px;
 }
-.segment-timing label { width: 130px; }
-.segment-timing input { width: 100%; }
-.segment-timing button { margin: 0; }
+.segment-timing label {
+  width: 130px;
+}
+.segment-timing input {
+  width: 100%;
+}
+.segment-timing button {
+  margin: 0;
+}
 .sidebar {
   overflow-y: auto;
   overflow: auto;
@@ -388,7 +394,6 @@ textarea {
   border-left: 3px solid var(--accent);
   background: var(--control);
 }
-
 
 .sidebar.collapsed {
   width: 64px;
