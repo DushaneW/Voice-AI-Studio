@@ -31,11 +31,11 @@ jobs:
       - run: python -m unittest discover -s scripts/tests -v
       - run: python -m ruff check runtime
       - run: python -m ruff format --check runtime
-      - run: python -m pytest runtime/tests -q
+      - run: python -m pytest runtime/tests -q --cov=nexus_runtime --cov-config=runtime/pyproject.toml --cov-report=term-missing
       - run: cargo fmt --all -- --check
       - run: cargo clippy -p nexus-supervisor -- -D warnings
       - run: NEXUS_TEST_PYTHON="$(command -v python)" cargo test -p nexus-supervisor -- --include-ignored
-      - run: npm ci && npm run format:check && npm run lint && npm test && npm run build
+      - run: npm ci && npm run format:check && npm run lint && npm run coverage && npm run build
         working-directory: apps/desktop
   packaged-core:
     strategy:
