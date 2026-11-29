@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added
+- Design system: semantic tokens (`styles/tokens.css`) and layered stylesheets
+  (base, controls, shell, surfaces, overlays, features, motion).
+- High contrast theme, five accent colours and a compact density, persisted by
+  the runtime settings API (`theme`, `accent`, `density`).
+- Titlebar theme toggle, home dashboard (stats, quick actions, recent activity)
+  and redesigned project cards with an overflow menu.
+- Command palette with fuzzy search and keyboard navigation; `Shift + ?`
+  shortcut sheet.
+- Error boundary that keeps the shell usable when one screen fails.
+- Browser demo mode (`npm run demo`) backed by in-memory sample data.
+- Toasts dismiss themselves after a reading-time delay.
+
+### Fixed
+- Dialogs focus their first field instead of the close button, so typing in
+  the command palette works immediately.
+- Trash panel rendered twice on the Projects and Media screens.
+- Frontend tests failed on Node 25+ because its experimental global
+  `localStorage` shadowed jsdom's storage.
+- A parametrised subtitle test exceeded the Windows path limit.
+
 ### Changed
 - Runtime: expected failures use `DomainError` (stable code, HTTP 409) and
   `NotFound` (404) from `nexus_runtime/errors.py`. A plain `ValueError` is now a
