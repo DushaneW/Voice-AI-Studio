@@ -164,7 +164,7 @@ const diagnostics: Diagnostics = {
 
 const models = [
   {
-    id: "kokoro-82m",
+    id: "kokoro-v1",
     name: "Kokoro 82M",
     engine: "kokoro",
     provider: "hexgrad",
