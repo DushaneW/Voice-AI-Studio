@@ -194,6 +194,7 @@ NEXUS ships with an offline CLI for managing projects, inspecting workspaces, an
 
 ```sh
 nexus --data-dir /path/to/workspace projects list
+nexus --data-dir /path/to/workspace loudness <asset_id> --normalize -16 --output master.wav
 ```
 
 See the full [CLI Reference](docs/CLI.md) for available subcommands and flags.
