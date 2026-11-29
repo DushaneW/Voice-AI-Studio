@@ -196,3 +196,87 @@ dialog select {
   display: inline-flex;
   gap: 3px;
 }
+
+/* ---------- Export dialog ---------- */
+dialog:has(.preset-grid) {
+  width: min(680px, calc(100vw - 32px));
+}
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-2);
+}
+.preset-card {
+  display: grid;
+  gap: 2px;
+  min-height: 60px;
+  padding: var(--space-3);
+  text-align: left;
+  align-content: center;
+}
+.preset-card small {
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  color: var(--muted);
+}
+.preset-card[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.export-advanced {
+  margin: var(--space-4) 0;
+}
+.export-advanced summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.export-advanced select {
+  width: 100%;
+}
+.export-assets {
+  display: grid;
+  gap: 2px;
+  max-height: 200px;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.export-assets legend {
+  padding: 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.export-assets label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+  color: var(--foreground);
+}
+.export-assets label span {
+  flex: 1;
+}
+.export-progress {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.export-progress li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.export-progress progress {
+  width: 140px;
+}

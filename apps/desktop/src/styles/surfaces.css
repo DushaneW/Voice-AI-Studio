@@ -517,3 +517,6 @@ td small {
 .trash:not(.panel) {
   margin-bottom: var(--space-4);
 }
+.badge:has(svg)::before {
+  display: none;
+}

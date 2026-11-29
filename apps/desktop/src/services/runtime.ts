@@ -26,6 +26,23 @@ export async function audioUrl(assetId: string): Promise<string> {
 export async function exportAudio(assetId: string): Promise<boolean> {
   return invoke<boolean>("export_audio", { assetId });
 }
+/** Saves a finished encode job through the native save dialog. */
+export async function saveExport(
+  jobId: string,
+  fileName: string,
+): Promise<boolean> {
+  if (demo) return true;
+  return invoke<boolean>("save_export", { jobId, fileName });
+}
+/** Saves several finished encode jobs into one picked folder. */
+export async function saveExports(
+  exports: { jobId: string; fileName: string }[],
+): Promise<number> {
+  if (demo) return exports.length;
+  return invoke<number>("save_exports", {
+    exports: exports.map((item) => [item.jobId, item.fileName]),
+  });
+}
 export async function exportDiagnostics(): Promise<boolean> {
   return invoke<boolean>("export_diagnostics");
 }

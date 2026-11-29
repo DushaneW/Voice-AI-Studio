@@ -12,6 +12,7 @@ export function Media({
   onAnalyze,
   onTighten,
   onExport,
+  onExportAs,
   onTrash,
   t,
 }: {
@@ -22,6 +23,7 @@ export function Media({
   onAnalyze: () => void;
   onTighten?: (options: TightenOptions) => void;
   onExport: () => void;
+  onExportAs?: () => void;
   onTrash: () => void;
   t: (k: Key) => string;
 }) {
@@ -121,6 +123,11 @@ export function Media({
               </button>
             )}
             <button onClick={onExport}>{t("export")}</button>
+            {onExportAs && (
+              <button className="primary" onClick={onExportAs}>
+                {t("exportAs")}
+              </button>
+            )}
             <button onClick={onTrash}>{t("moveToTrash")}</button>
           </div>
           {tightening && onTighten && (

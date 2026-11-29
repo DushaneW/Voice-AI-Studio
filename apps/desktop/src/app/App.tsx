@@ -25,6 +25,7 @@ import { CommandPalette } from "../components/shell/CommandPalette";
 import { Modal } from "../components/dialogs/Modal";
 import { ErrorBoundary } from "../components/shell/ErrorBoundary";
 import { Dashboard } from "../features/home/Dashboard";
+import { ExportDialog } from "../features/media/ExportDialog";
 import { ShortcutsDialog } from "../components/shell/ShortcutsDialog";
 import { Projects } from "../features/projects/Projects";
 import { Media } from "../features/media/Media";
@@ -52,6 +53,7 @@ export default function App() {
 }
 function AppContent() {
   const [metadataId, setMetadataId] = useState<string | null>(null);
+  const [exportIds, setExportIds] = useState<string[] | null>(null);
   const {
     closeProject,
     jobTarget,
@@ -382,6 +384,7 @@ function AppContent() {
                           "analysisQueued",
                         )
                       }
+                      onExportAs={() => asset && setExportIds([asset.id])}
                       onTrash={() =>
                         asset &&
                         void operation(
@@ -577,6 +580,17 @@ function AppContent() {
             t={t}
             onClose={() => setSearchOpen(false)}
             onOpen={openSearchResult}
+          />
+        )}
+        {exportIds && (
+          <ExportDialog
+            assets={assets.filter((a) => a.project_id === projectId)}
+            initial={exportIds}
+            locale={prefs.language}
+            t={t}
+            onClose={() => setExportIds(null)}
+            onError={(error) => setNotice(errorMessage(error, prefs.language))}
+            onSaved={() => setNotice(t("exportsSaved"))}
           />
         )}
         {shortcutsOpen && (

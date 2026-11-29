@@ -7,7 +7,8 @@ describe("translations", () => {
   const SAME_IN_BOTH = [
     "audio", "dubbing", "ffmpeg", "gpu", "media", "mono", "python",
     "recordingPreRoll", "rms", "solo", "stereo", "system", "templatePodcast",
-    "loudnessStreaming", "loudnessBroadcast", "narrator",
+    "loudnessStreaming", "loudnessBroadcast", "narrator", "presetPodcastMono",
+    "presetAudiobook", "exportFormat",
   ];
 
   it("has no untranslated Polish keys outside the allowlist", () => {
