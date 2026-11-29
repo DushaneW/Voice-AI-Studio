@@ -106,8 +106,8 @@ def measure(path):
             raise DomainError("unsupported_wav")
         rate = reader.getframerate()
         channels = reader.getnchannels()
-        block = int(round(BLOCK_SECONDS * rate))
-        step = int(round(STEP_SECONDS * rate))
+        block = round(BLOCK_SECONDS * rate)
+        step = round(STEP_SECONDS * rate)
         weights = k_weighting_power(rate, block)
         # BS.1770 channel weights: 1.0 for L/R/C; surround is out of scope.
         pending = np.zeros((0, channels))
@@ -173,9 +173,7 @@ def apply_gain(path, gain_db, cancelled=lambda: False):
                 if cancelled():
                     raise InterruptedError
                 scaled = np.clip(chunk * factor, -1, 32767 / 32768)
-                writer.writeframes(
-                    np.round(scaled * 32768).astype("<i2").tobytes()
-                )
+                writer.writeframes(np.round(scaled * 32768).astype("<i2").tobytes())
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)

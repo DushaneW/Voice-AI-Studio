@@ -120,4 +120,3 @@ def tighten(source, target, threshold_db, min_silence, keep, progress, cancelled
 def describe(name):
     stem = name[:-4] if name.lower().endswith(".wav") else name
     return f"{stem} (tightened).wav"[:200]
-

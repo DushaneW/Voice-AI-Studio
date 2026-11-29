@@ -1,7 +1,7 @@
 import json
 import shutil
-import time
 import subprocess
+import time
 import wave
 
 import numpy as np
@@ -66,7 +66,13 @@ def test_invalid_options(options, error):
 
 
 def test_command_has_no_shell_and_uses_cbr_mp3(tmp_path):
-    args = command("ffmpeg", tmp_path / "a.wav", tmp_path / "b.mp3", resolve({"preset": "audiobook_acx"}), "Chapter 1")
+    args = command(
+        "ffmpeg",
+        tmp_path / "a.wav",
+        tmp_path / "b.mp3",
+        resolve({"preset": "audiobook_acx"}),
+        "Chapter 1",
+    )
     assert args[:2] == ["ffmpeg", "-nostdin"]
     assert ["-b:a", "192k"] == args[args.index("-b:a") : args.index("-b:a") + 2]
     assert "-abr" in args and "title=Chapter 1" in args
@@ -74,7 +80,16 @@ def test_command_has_no_shell_and_uses_cbr_mp3(tmp_path):
 
 
 @needs_ffmpeg
-@pytest.mark.parametrize("fmt,codec", [("mp3", "mp3"), ("m4a", "aac"), ("ogg", "vorbis"), ("opus", "opus"), ("flac", "flac")])
+@pytest.mark.parametrize(
+    "fmt,codec",
+    [
+        ("mp3", "mp3"),
+        ("m4a", "aac"),
+        ("ogg", "vorbis"),
+        ("opus", "opus"),
+        ("flac", "flac"),
+    ],
+)
 def test_encodes_each_format(tmp_path, fmt, codec):
     source = tone(tmp_path / "in.wav")
     target = tmp_path / f"out.{fmt}"
@@ -124,7 +139,9 @@ def test_export_api_encodes_streams_and_cleans_up(tmp_path):
         )
         presets = client.get("/v1/export-presets").json()
         assert "podcast" in presets["presets"] and "mp3" in presets["formats"]
-        bad = client.post("/v1/exports", json={"asset_ids": [asset["id"]], "format": "exe"})
+        bad = client.post(
+            "/v1/exports", json={"asset_ids": [asset["id"]], "format": "exe"}
+        )
         assert bad.status_code == 409
         created = client.post(
             "/v1/exports", json={"asset_ids": [asset["id"]], "preset": "podcast"}

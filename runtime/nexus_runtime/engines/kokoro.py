@@ -129,7 +129,7 @@ def synthesize(model_path, options, target, progress, cancelled, engine=None):
         )
         parts.append(samples)
         if pause > 0 and step < len(plan) - 1:
-            parts.append(np.zeros(int(round(pause * rate)), dtype=samples.dtype))
+            parts.append(np.zeros(round(pause * rate), dtype=samples.dtype))
         progress(min(0.99, (step + 1) / len(plan)))
     if cancelled():
         raise InterruptedError

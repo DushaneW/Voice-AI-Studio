@@ -24,7 +24,9 @@ def tone(seconds):
 
 def run(source, target, **options):
     settings = {"threshold_db": -45, "min_silence": 0.5, "keep": 0.2} | options
-    return tighten(source, target, progress=lambda _: None, cancelled=lambda: False, **settings)
+    return tighten(
+        source, target, progress=lambda _: None, cancelled=lambda: False, **settings
+    )
 
 
 def test_long_pauses_are_shortened_and_speech_is_kept(tmp_path):
@@ -80,8 +82,6 @@ def test_output_name():
 
 
 def test_tighten_job_creates_a_new_asset(tmp_path):
-    from fastapi.testclient import TestClient
-    from nexus_runtime.api import create_app
     from nexus_runtime.core import Core
     from nexus_runtime.jobs import JobRunner
 

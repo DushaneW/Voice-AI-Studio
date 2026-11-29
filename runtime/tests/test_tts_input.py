@@ -33,12 +33,20 @@ def test_dialogue_script():
         {},
         {"text": "Hi"},
         {"voice": "af_heart"},
-        {"text": "Hi", "voice": "af_heart", "script": [{"voice": "af_heart", "text": "x"}]},
+        {
+            "text": "Hi",
+            "voice": "af_heart",
+            "script": [{"voice": "af_heart", "text": "x"}],
+        },
         {"script": []},
         {"script": [{"voice": "BAD", "text": "x"}]},
         {"script": [{"voice": "af_heart", "text": "x", "pause": 9}]},
         {"script": [{"voice": "af_heart", "text": "x" * 5000}] * 5},
-        {"text": "Hi", "voice": "af_heart", "blend": {"voice": "bm_george", "weight": 1}},
+        {
+            "text": "Hi",
+            "voice": "af_heart",
+            "blend": {"voice": "bm_george", "weight": 1},
+        },
     ],
 )
 def test_rejects_ambiguous_or_oversized_requests(payload):

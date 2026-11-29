@@ -3,7 +3,6 @@ import wave
 
 import numpy as np
 import pytest
-
 from nexus_runtime.errors import DomainError
 from nexus_runtime.loudness import (
     measure,
@@ -54,12 +53,15 @@ def test_gating_ignores_silence(tmp_path):
 
 
 def test_silence_and_short_files_have_no_loudness(tmp_path):
-    assert measure(write(tmp_path / "z.wav", np.zeros(48000)))[
-        "integrated_lufs"
-    ] is None
-    assert measure(write(tmp_path / "short.wav", sine(0.5, seconds=0.2)))[
-        "integrated_lufs"
-    ] is None
+    assert (
+        measure(write(tmp_path / "z.wav", np.zeros(48000)))["integrated_lufs"] is None
+    )
+    assert (
+        measure(write(tmp_path / "short.wav", sine(0.5, seconds=0.2)))[
+            "integrated_lufs"
+        ]
+        is None
+    )
 
 
 def test_gain_respects_target_and_peak_ceiling():
@@ -67,7 +69,10 @@ def test_gain_respects_target_and_peak_ceiling():
     assert normalization_gain(quiet, -16.0) == 14.0
     peaky = {"integrated_lufs": -30.0, "sample_peak_dbfs": -6.0}
     assert normalization_gain(peaky, -16.0) == 5.0
-    assert normalization_gain({"integrated_lufs": None, "sample_peak_dbfs": None}, -16.0) == 0
+    assert (
+        normalization_gain({"integrated_lufs": None, "sample_peak_dbfs": None}, -16.0)
+        == 0
+    )
     with pytest.raises(DomainError):
         normalization_gain(quiet, -5.0)
 

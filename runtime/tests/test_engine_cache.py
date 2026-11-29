@@ -262,7 +262,9 @@ def test_whisper_passes_task_and_silence_skipping(tmp_path, monkeypatch):
     class Model:
         def transcribe(self, *args, **kwargs):
             seen.update(kwargs)
-            info = SimpleNamespace(duration=1.0, language="pl", language_probability=0.9)
+            info = SimpleNamespace(
+                duration=1.0, language="pl", language_probability=0.9
+            )
             return iter([]), info
 
     monkeypatch.setattr(whisper, "load_model", lambda path, device: Model())

@@ -224,9 +224,14 @@ class JobRunner:
                     folder.mkdir(exist_ok=True)
                     # Suggested download name only; strip characters that are
                     # invalid in file names on any desktop platform.
-                    stem = re.sub(
-                        r'[\\/:*?"<>|\x00-\x1f]', "_", asset["name"].rsplit(".", 1)[0]
-                    ).strip(" .")[:120] or "audio"
+                    stem = (
+                        re.sub(
+                            r'[\\/:*?"<>|\x00-\x1f]',
+                            "_",
+                            asset["name"].rsplit(".", 1)[0],
+                        ).strip(" .")[:120]
+                        or "audio"
+                    )
                     result = encode(
                         self.core.asset_path(job["asset_id"]),
                         folder / f"{identifier}.{extension}",

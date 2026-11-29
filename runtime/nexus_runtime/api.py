@@ -525,7 +525,9 @@ def create_app(root: Path, token: str) -> FastAPI:
         resolve(options)
         if len(set(data.asset_ids)) != len(data.asset_ids):
             raise DomainError("duplicate_assets")
-        projects = {core.asset(identifier)["project_id"] for identifier in data.asset_ids}
+        projects = {
+            core.asset(identifier)["project_id"] for identifier in data.asset_ids
+        }
         if len(projects) != 1:
             raise DomainError("asset_project_mismatch")
         return [

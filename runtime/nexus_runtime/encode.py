@@ -108,7 +108,7 @@ def resolve(options):
 
 
 def command(ffmpeg, source, target, settings, title=None):
-    extension, codec, muxer, _ = FORMATS[settings["format"]]
+    _, codec, muxer, _ = FORMATS[settings["format"]]
     args = [
         ffmpeg,
         "-nostdin",

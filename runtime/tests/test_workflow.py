@@ -184,8 +184,12 @@ def test_appearance_settings_round_trip_and_reject_unknown_values(client):
         "violet",
         "compact",
     )
-    assert client.put("/v1/settings", json={**base, "accent": "neon"}).status_code == 422
-    assert client.put("/v1/settings", json={**base, "density": "tiny"}).status_code == 422
+    assert (
+        client.put("/v1/settings", json={**base, "accent": "neon"}).status_code == 422
+    )
+    assert (
+        client.put("/v1/settings", json={**base, "density": "tiny"}).status_code == 422
+    )
 
 
 def test_delete_rejects_active_jobs(tmp_path):
