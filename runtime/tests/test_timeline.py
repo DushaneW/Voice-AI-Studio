@@ -205,3 +205,50 @@ def test_transcript_json_export_preserves_words_and_unicode():
     ]
     result = json.loads(subtitles(segments, "json"))
     assert result == {"schema": 1, "segments": segments}
+
+
+def test_render_job_normalizes_loudness_when_requested(tmp_path):
+    from nexus_runtime.jobs import JobRunner
+    from nexus_runtime.loudness import measure
+
+    core = Core(tmp_path / "data")
+    project = core.create_project("Loud")
+    source = tmp_path / "tone.wav"
+    t = np.arange(24000 * 3) / 24000
+    with wave.open(str(source), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(24000)
+        audio.writeframes(
+            (0.05 * np.sin(2 * np.pi * 440 * t) * 32767).astype("<i2").tobytes()
+        )
+    asset = core.import_file(project["id"], source)
+    clip = {
+        "asset_id": asset["id"],
+        "offset": 0,
+        "trim_start": 0,
+        "trim_end": 3,
+        "gain": 1,
+        "fade_in": 0,
+        "fade_out": 0,
+    }
+    job = core.create_tts_job(
+        project["id"],
+        {
+            "project_id": project["id"],
+            "clips": [clip],
+            "sample_rate": 24000,
+            "channels": 1,
+            "tracks": None,
+            "loudness_target": -16,
+        },
+        "timeline",
+    )
+    runner = JobRunner(core)
+    runner.execute(runner.claim_next())
+    done = core.job(job["id"])
+    assert done["state"] == "completed", done
+    assert done["result"]["loudness_after"] == pytest.approx(-16, abs=0.15)
+    assert done["result"]["loudness_before"] < -25
+    mixed = core.asset_path(done["result"]["asset_id"])
+    assert measure(mixed)["integrated_lufs"] == pytest.approx(-16, abs=0.15)

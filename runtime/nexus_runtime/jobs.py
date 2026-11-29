@@ -222,6 +222,16 @@ class JobRunner:
                             channels=options.get("channels", 1),
                             tracks=options.get("tracks"),
                         )
+                        if options.get("loudness_target") is not None:
+                            from .loudness import normalize
+
+                            result.update(
+                                normalize(
+                                    temporary,
+                                    float(options["loudness_target"]),
+                                    cancelled=cancelled,
+                                )
+                            )
                         result["asset_id"] = self.core.import_file(
                             job["project_id"], temporary, "Timeline mix.wav"
                         )["id"]

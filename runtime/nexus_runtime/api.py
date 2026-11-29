@@ -208,6 +208,7 @@ class TimelineInput(BaseModel):
     tracks: list[dict] | None = Field(default=None, min_length=1, max_length=32)
     sample_rate: Literal[24000, 44100, 48000] = 24000
     channels: Literal[1, 2] = 1
+    loudness_target: Literal[-14, -16, -19, -23] | None = None
     model_config = ConfigDict(extra="forbid")
     project_id: str
     clips: list[ClipInput] = Field(min_length=1, max_length=64)
