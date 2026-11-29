@@ -45,6 +45,7 @@ Available in **English** and **Polski**.
 | **Durable Job Engine** | SQLite-backed asynchronous task queue with cancellation, automatic retries, and crash recovery. Dedicated execution lanes isolate heavy model downloads from active media processing. |
 | **Model Manager** | Pinned, checksum-verified weight downloads with built-in pause, resume, integrity verification, and clean uninstallation. |
 | **Backups & CLI** | Portable, checksummed workspace archives for instant backup/restore, plus a standalone headless CLI for batch operations and automation. |
+| **Interface & Themes** | Token-based design system with **Dark**, **Light** and **High contrast** themes, five accent colours, comfortable/compact density, a home dashboard, fuzzy command palette (`Ctrl/⌘ K`) and a keyboard shortcut sheet (`Shift + ?`). |
 | **Process Security** | Authenticated loopback runtime (`127.0.0.1`), strict Rust supervisor process ownership, and a restricted IPC proxy bridging the UI and backend. |
 
 > **Extended Workspaces:** Advanced pipelines for **Workflows**, **Audiobooks**, and **Dubbing** are built into the engine and can be unlocked in the sidebar by compiling the frontend with `VITE_NEXUS_EXPERIMENTAL=1`.
@@ -160,6 +161,18 @@ npm run desktop
 ```
 
 > **Note:** Running `npm run dev` alone launches the frontend in browser-only preview mode without connecting to the authenticated loopback runtime. Always use `npm run desktop` for the full native experience.
+
+#### UI demo mode (no Rust or Python needed)
+
+To work on the interface or take screenshots, run the frontend against built-in sample data:
+
+```sh
+cd apps/desktop
+npm install
+npm run demo   # http://127.0.0.1:1420
+```
+
+Demo mode is enabled only by `VITE_NEXUS_DEMO=1` in a plain browser and is never active inside the desktop app. URL parameters seed the view, for example `?theme=light&accent=violet&page=settings&lang=pl`.
 
 ### 3. Packaging Native Installers
 
