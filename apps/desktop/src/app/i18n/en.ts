@@ -620,4 +620,7 @@ export const en = {
   densityComfortable: "Comfortable",
   densityCompact: "Compact",
   switchTheme: "Switch theme",
+  screenFailed: "This screen ran into a problem",
+  screenFailedDetail: "Your projects and files are safe. Try again, or switch to another workspace.",
+  tryAgain: "Try again",
 } as const;

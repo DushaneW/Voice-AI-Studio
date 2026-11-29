@@ -626,4 +626,7 @@ export const pl: Record<Key, string> = {
   densityComfortable: "Wygodna",
   densityCompact: "Kompaktowa",
   switchTheme: "Zmień motyw",
+  screenFailed: "Ten ekran napotkał problem",
+  screenFailedDetail: "Twoje projekty i pliki są bezpieczne. Spróbuj ponownie albo przejdź do innego obszaru.",
+  tryAgain: "Spróbuj ponownie",
 };
