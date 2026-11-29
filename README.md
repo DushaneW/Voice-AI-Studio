@@ -44,6 +44,7 @@ Available in **English** and **Polski**.
 | **Multitrack Timeline** | Non-destructive timeline arrangement supporting up to 32 tracks and 64 clips. Renders master mixes directly to uncompressed WAV (`24` / `44.1` / `48 kHz`, Mono or Stereo). |
 | **Durable Job Engine** | SQLite-backed asynchronous task queue with cancellation, automatic retries, and crash recovery. Dedicated execution lanes isolate heavy model downloads from active media processing. |
 | **Model Manager** | Pinned, checksum-verified weight downloads with built-in pause, resume, integrity verification, and clean uninstallation. |
+| **Export & Delivery** | MP3, AAC, Ogg, Opus, FLAC and WAV export through FFmpeg with delivery presets (podcast, video, ACX audiobook, EBU R128 broadcast), loudness normalization and batch export to a folder. |
 | **Backups & CLI** | Portable, checksummed workspace archives for instant backup/restore, plus a standalone headless CLI for batch operations and automation. |
 | **Interface & Themes** | Token-based design system with **Dark**, **Light** and **High contrast** themes, five accent colours, comfortable/compact density, a home dashboard, fuzzy command palette (`Ctrl/⌘ K`) and a keyboard shortcut sheet (`Shift + ?`). |
 | **Process Security** | Authenticated loopback runtime (`127.0.0.1`), strict Rust supervisor process ownership, and a restricted IPC proxy bridging the UI and backend. |
@@ -243,6 +244,7 @@ cd apps/desktop && npm run lint && npm test && npm run build
 
 ## Documentation
 
+- [**CLI Reference**](docs/CLI.md) · [**Runtime API**](docs/API.md) — automation without the GUI.
 - [**Architecture Overview**](ARCHITECTURE.md) — Process model, IPC boundaries, and database schema.
 - [**Security Model**](SECURITY.md) — Loopback authentication, token handling, and sandboxing.
 - [**User Guide**](docs/USER_GUIDE.md) — Walkthrough of workspaces, timeline mixing, and subtitle workflows.

@@ -32,10 +32,19 @@
 - Kokoro voice blending: mix a second voice into the main one (5–95 %).
 - Transcription can translate any language to English and skip silence with
   voice activity detection; translated transcripts keep the source language.
+- Export dialog: MP3, AAC (M4A), Ogg Vorbis, Opus, FLAC and WAV through
+  FFmpeg, with delivery presets (podcast, podcast mono, video, ACX audiobook,
+  EBU R128 broadcast, lossless archive) or custom bitrate, sample rate,
+  channels and loudness. Batch export saves many files into one folder without
+  overwriting; finished exports can also be saved from the job queue.
+- `nexus export` CLI command and an OpenAPI reference (`docs/API.md`,
+  `docs/api/openapi.json`) that CI keeps in sync.
 - "Shorten pauses": create a copy of a recording with long silences shortened
   (click-free cuts), from the Media screen or `nexus tighten`.
 
 ### Fixed
+- The desktop proxy rejected the new "shorten pauses" route; it is now
+  allowlisted together with the export routes.
 - The waveform cache dropped loudness results; cache entries are now v2.
 - Dialogs focus their first field instead of the close button, so typing in
   the command palette works immediately.

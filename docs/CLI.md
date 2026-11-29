@@ -27,6 +27,7 @@ From a source checkout, run it as `python -m nexus_runtime.cli` from `runtime/`.
 | `analyze <asset_id>` | Measure peaks, RMS and integrated loudness, and store the result as a job. |
 | `loudness <asset_id>` | Print integrated loudness (LUFS) and sample peak (dBFS). |
 | `loudness <asset_id> --normalize <target> --output <file.wav>` | Write a loudness-normalized copy. The managed asset is never modified. |
+| `export <asset_id>… --output-dir <dir> [--preset podcast] [--format F] [--bitrate K]` | Encode assets with a delivery preset (`podcast`, `podcast_mono`, `video`, `audiobook_acx`, `broadcast`, `archive`) into a folder. Existing files are never overwritten. Requires FFmpeg. |
 | `tighten <asset_id> [--threshold-db -45] [--min-silence 0.8] [--keep 0.3]` | Import a copy with pauses longer than `--min-silence` seconds shortened to `--keep` seconds. Audio below `--threshold-db` counts as silence. |
 | `backup <project_id> <output.nexus>` | Write a checksummed project archive. Existing files are never overwritten. |
 | `restore <archive.nexus>` | Restore an archive as a new project. |
