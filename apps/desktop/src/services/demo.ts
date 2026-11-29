@@ -209,9 +209,83 @@ export async function demoRequest<T>(
       ] as T;
     case "GET /v1/engines":
       return [
-        { id: "kokoro", installed: true, version: "0.9" },
-        { id: "whisper", installed: true, version: "1.1" },
+        {
+          id: "kokoro",
+          name: "Kokoro",
+          installed: true,
+          operations: ["tts"],
+          version: "0.9",
+        },
+        {
+          id: "faster-whisper",
+          name: "faster-whisper",
+          installed: true,
+          operations: ["transcribe"],
+          version: "1.2.1",
+        },
       ] as T;
+    case "GET /v1/workflow-templates":
+      return [
+        {
+          id: "transcribe-folder",
+          name: "Transcribe recordings",
+          description: "Analyse and transcribe every selected recording.",
+          builtin: true,
+          ready: true,
+          definition: {
+            input_kind: "audio",
+            steps: [
+              { kind: "analyze", options: {} },
+              { kind: "transcribe", options: {} },
+            ],
+          },
+          requirements: [
+            {
+              model_id: "whisper-small",
+              model_installed: true,
+              engine_installed: true,
+            },
+          ],
+        },
+      ] as T;
+    case "POST /v1/workflows/search":
+      return { items: [], next_cursor: null } as T;
+    case "GET /v1/security":
+      return {
+        api: {
+          authentication: "per-launch token",
+          browser_origins: "blocked",
+          packaged_bind: "127.0.0.1",
+        },
+        workspace: { private: true, entries: [] },
+        models: [],
+      } as T;
+    case "GET /v1/privacy":
+      return {
+        model_downloads_allowed: true,
+        active_model_operations: [],
+        catalog_download_hosts: ["huggingface.co"],
+      } as T;
+    case "GET /v1/storage": {
+      const entry = (mb: number, files: number) => ({
+        bytes: mb * 1048576,
+        files,
+        complete: true,
+      });
+      return {
+        categories: {
+          assets: entry(1840, 32),
+          models: entry(812, 9),
+          cache: entry(64, 120),
+          backups: entry(420, 3),
+          logs: entry(2, 4),
+        },
+        database_bytes: 3 * 1048576,
+        disk_free: diagnostics.storage_free,
+        disk_total: diagnostics.storage_total,
+        trash_audio_bytes: 12 * 1048576,
+      } as T;
+    }
     case "POST /v1/notifications/search":
       return { items: [], next_cursor: null, unread: 0 } as T;
     case "POST /v1/projects": {
