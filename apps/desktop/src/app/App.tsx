@@ -207,15 +207,6 @@ function AppContent() {
                       {t("newProject")}
                     </button>
                   )}
-                  {(page === "projects" || page === "media") && (
-                    <Trash
-                      t={t}
-                      onChanged={refresh}
-                      onError={(error) =>
-                        setNotice(errorMessage(error, prefs.language))
-                      }
-                    />
-                  )}
                   {page === "media" && (
                     <button
                       className="primary"

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { request } from "../../services/runtime";
 import type { Key } from "../../app/i18n";
 interface Item {
@@ -44,8 +45,9 @@ export function Trash({
     }
   }
   return (
-    <section className="panel">
+    <section className={open ? "panel trash" : "trash"}>
       <button disabled={busy} onClick={() => void action(() => load())}>
+        <Trash2 size={14} />
         {t("trash")}
       </button>
       {open && (

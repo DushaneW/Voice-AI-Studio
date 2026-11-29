@@ -513,3 +513,7 @@ td small {
   border-color: var(--accent);
   color: var(--accent-text);
 }
+
+.trash:not(.panel) {
+  margin-bottom: var(--space-4);
+}
