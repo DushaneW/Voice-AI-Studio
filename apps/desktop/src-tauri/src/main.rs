@@ -213,6 +213,96 @@ async fn export_audio(
     .await
     .map_err(|_| "runtime_task")?
 }
+/// Suggested names come from the runtime; keep only a safe final component.
+fn safe_file_name(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| {
+            if "\\/:*?\"<>|".contains(c) || c.is_control() {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let trimmed = cleaned.trim().trim_matches('.');
+    if trimmed.is_empty() {
+        "export".into()
+    } else {
+        trimmed.chars().take(160).collect()
+    }
+}
+/// `name.ext`, `name (2).ext`, … — never overwrites a file in a picked folder.
+fn unique_path(folder: &std::path::Path, name: &str) -> std::path::PathBuf {
+    let candidate = folder.join(name);
+    if !candidate.exists() {
+        return candidate;
+    }
+    let (stem, extension) = match name.rsplit_once('.') {
+        Some((stem, extension)) => (stem.to_string(), format!(".{extension}")),
+        None => (name.to_string(), String::new()),
+    };
+    (2..10_000)
+        .map(|n| folder.join(format!("{stem} ({n}){extension}")))
+        .find(|path| !path.exists())
+        .unwrap_or(candidate)
+}
+#[tauri::command]
+async fn save_export(
+    app: tauri::AppHandle,
+    state: State<'_, Shared>,
+    job_id: String,
+    file_name: String,
+) -> Result<bool, String> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(file) = app
+            .dialog()
+            .file()
+            .set_file_name(safe_file_name(&file_name))
+            .blocking_save_file()
+        else {
+            return Ok(false);
+        };
+        let path = file.into_path().map_err(|_| "invalid_path")?;
+        let guard = state.lock().map_err(|_| "runtime_lock")?.clone();
+        guard
+            .as_ref()
+            .map_err(Clone::clone)?
+            .save_export(&job_id, &path)?;
+        Ok(true)
+    })
+    .await
+    .map_err(|_| "runtime_task")?
+}
+#[tauri::command]
+async fn save_exports(
+    app: tauri::AppHandle,
+    state: State<'_, Shared>,
+    exports: Vec<(String, String)>,
+) -> Result<usize, String> {
+    if exports.is_empty() || exports.len() > 100 {
+        return Err("invalid_export_batch".into());
+    }
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(folder) = app.dialog().file().blocking_pick_folder() else {
+            return Ok(0);
+        };
+        let folder = folder.into_path().map_err(|_| "invalid_path")?;
+        let guard = state.lock().map_err(|_| "runtime_lock")?.clone();
+        let runtime = guard.as_ref().map_err(Clone::clone)?;
+        let mut saved = 0;
+        for (job_id, file_name) in exports {
+            let path = unique_path(&folder, &safe_file_name(&file_name));
+            runtime.save_export(&job_id, &path)?;
+            saved += 1;
+        }
+        Ok(saved)
+    })
+    .await
+    .map_err(|_| "runtime_task")?
+}
 #[tauri::command]
 async fn export_diagnostics(
     app: tauri::AppHandle,
@@ -395,6 +485,8 @@ fn main() {
             save_recording,
             read_audio,
             export_audio,
+            save_export,
+            save_exports,
             export_diagnostics,
             export_transcript,
             backup_project,
