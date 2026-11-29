@@ -11,7 +11,7 @@ export function Inspector({
   t: (k: Key) => string;
 }) {
   return (
-    <aside className="inspector">
+    <aside className="inspector" aria-label={t("inspector")}>
       <header>
         <SlidersHorizontal size={15} />
         {t("inspector")}
@@ -20,7 +20,7 @@ export function Inspector({
         <span className="eyebrow">{t("selection")}</span>
         {asset ? (
           <>
-            <h3>{asset.name}</h3>
+            <h2>{asset.name}</h2>
             <dl>
               <dt>{t("duration")}</dt>
               <dd>{asset.duration.toFixed(2)} s</dd>
@@ -36,7 +36,7 @@ export function Inspector({
           </>
         ) : project ? (
           <>
-            <h3>{project.name}</h3>
+            <h2>{project.name}</h2>
             <dl>
               <dt>{t("assets")}</dt>
               <dd>{project.asset_count}</dd>

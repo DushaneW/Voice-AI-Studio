@@ -703,4 +703,5 @@ export const en = {
   ffmpeg_required:
     "FFmpeg is required for this format. Install it and restart NEXUS.",
   encode_failed: "FFmpeg could not encode this file.",
+  navigation: "Navigation",
 } as const;
