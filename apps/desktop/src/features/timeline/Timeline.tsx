@@ -719,7 +719,7 @@ export function Timeline({
       />
       {markers.length > 0 && (
         <section className="panel marker-list" aria-label={t("markers")}>
-          <h3>{t("markers")}</h3>
+          <h2>{t("markers")}</h2>
           {markers.map((marker) => (
             <div className="toolbar" key={marker.id}>
               <button onClick={() => seek(marker.time)}>
@@ -773,7 +773,7 @@ export function Timeline({
       />
       <section className="panel" aria-label={t("tracks")}>
         <div className="toolbar">
-          <h3>{t("tracks")}</h3>
+          <h2>{t("tracks")}</h2>
           <button
             disabled={saving || !loaded || tracks.length >= 32}
             onClick={() => {

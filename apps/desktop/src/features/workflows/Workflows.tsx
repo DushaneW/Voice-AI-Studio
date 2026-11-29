@@ -306,14 +306,14 @@ export function Workflows({
         </div>
       </div>
       <div className="toolbar">
-        <h3>{t("wfTemplates")}</h3>
+        <h2>{t("wfTemplates")}</h2>
         <button disabled={busy} onClick={() => setDraft(!draft)}>
           <Plus size={15} /> {t("wfNewTemplate")}
         </button>
       </div>
       {draft && (
         <section className="panel workflow-builder">
-          <h3>{t("wfNewTemplate")}</h3>
+          <h2>{t("wfNewTemplate")}</h2>
           <label>
             {t("wfTemplateName")}
             <input
@@ -448,7 +448,7 @@ export function Workflows({
         <section className="panel workflow-launch">
           <div className="toolbar">
             <Layers size={20} />
-            <h3>{label(template)}</h3>
+            <h2>{label(template)}</h2>
           </div>
           {!projectId ? (
             <p>{t("selectProject")}</p>
@@ -538,7 +538,7 @@ export function Workflows({
       )}
       <section className="panel">
         <div className="toolbar">
-          <h3>{t("wfHistory")}</h3>
+          <h2>{t("wfHistory")}</h2>
           <button
             disabled={busy}
             onClick={() => void refresh()}
@@ -593,7 +593,7 @@ export function Workflows({
       {detail && (
         <section className="panel">
           <div className="toolbar">
-            <h3>{detail.name}</h3>
+            <h2>{detail.name}</h2>
             <button onClick={() => void inspect(detail)}>
               {t("runDiagnostics")}
             </button>
@@ -621,7 +621,7 @@ export function Workflows({
         </section>
       )}
       <section className="panel">
-        <h3>{t("wfEngines")}</h3>
+        <h2>{t("wfEngines")}</h2>
         <p>{t("wfEngineHint")}</p>
         <div className="workflow-engine-list">
           {engines.map((engine) => (

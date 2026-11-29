@@ -101,7 +101,7 @@ export function Settings({
       <SafetyCenter t={t} />
       <AudioPreferences value={value} onChange={onChange} t={t} />
       <InferencePreferences value={value} onChange={onChange} t={t} />
-      <h3>{t("privacyLocal")}</h3>
+      <h2>{t("privacyLocal")}</h2>
       <p>{t("privacyLocalDetail")}</p>
       <label>
         {t("autosaveInterval")}
@@ -122,7 +122,7 @@ export function Settings({
           ))}
         </select>
       </label>
-      <h3>{t("recoveryStorage")}</h3>
+      <h2>{t("recoveryStorage")}</h2>
       <p>{t("recoveryStorageDetail")}</p>
       <label>
         <input
@@ -155,7 +155,7 @@ export function Settings({
       </label>
       <p>{t("cachePolicyHint")}</p>
       <Storage t={t} />
-      <h3>{t("shortcuts")}</h3>
+      <h2>{t("shortcuts")}</h2>
       <p>
         {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + K —{" "}
         {t("palette")}

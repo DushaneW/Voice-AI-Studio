@@ -53,7 +53,7 @@ export function JobEvents({
   }, [id, before]);
   return (
     <section className="panel" aria-label={t("jobHistory")}>
-      <h3>{t("jobHistory")}</h3>
+      <h2>{t("jobHistory")}</h2>
       {failed && <p role="alert">{t("unknownError")}</p>}
       {data && (
         <>

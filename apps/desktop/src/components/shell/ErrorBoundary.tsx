@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="empty error-state" role="alert">
         <TriangleAlert size={32} />
-        <h3>{this.props.title}</h3>
+        <h2>{this.props.title}</h2>
         <p>{this.props.detail}</p>
         <button
           className="primary"

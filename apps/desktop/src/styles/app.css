@@ -130,7 +130,7 @@ main {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
-.toolbar h3 {
+.toolbar :is(h2, h3) {
   margin-right: auto;
 }
 .toolbar label {
@@ -171,7 +171,7 @@ main {
 .inspector p {
   font-size: 11px;
 }
-.inspector h3 {
+.inspector h2 {
   overflow-wrap: anywhere;
 }
 .inspector dl {

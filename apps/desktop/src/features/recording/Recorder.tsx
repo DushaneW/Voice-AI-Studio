@@ -269,7 +269,7 @@ export function Recorder({
   );
   return (
     <section className="panel recorder">
-      <h3>{t("recording")}</h3>
+      <h2>{t("recording")}</h2>
       <p>{t("recordingHint")}</p>
       <div className="toolbar">
         <label>
@@ -428,7 +428,7 @@ export function Recorder({
       )}
       {state === "idle" && journal.drafts.length > 0 && (
         <div className="panel">
-          <h4>{t("recordingRecovery")}</h4>
+          <h3>{t("recordingRecovery")}</h3>
           <p>{t("recordingRecoveryHint")}</p>
           {journal.drafts.map((draft) => (
             <div className="toolbar" key={draft.id}>

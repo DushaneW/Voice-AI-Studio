@@ -259,3 +259,7 @@ footer {
 .footer-end {
   margin-left: auto;
 }
+.inspector h2 {
+  margin: var(--space-2) 0;
+  font-size: var(--text-md);
+}

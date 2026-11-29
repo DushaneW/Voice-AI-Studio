@@ -49,7 +49,7 @@ export function Storage({ t }: { t: (key: Key) => string }) {
   }, []);
   return (
     <section>
-      <h3>{t("storageUsage")}</h3>
+      <h2>{t("storageUsage")}</h2>
       <p>{t("storageMeasuredHint")}</p>
       <button disabled={busy} onClick={() => void refresh()}>
         {t("storageRefresh")}

@@ -128,7 +128,7 @@ export function Speech({
   if (!installed)
     return (
       <div className="empty">
-        <h3>{t("installSpeechModel")}</h3>
+        <h2>{t("installSpeechModel")}</h2>
         <p>{t("modelInstallHint")}</p>
       </div>
     );
@@ -137,7 +137,7 @@ export function Speech({
       <div className="project-grid">
         {voices.map((v) => (
           <article className="panel" key={v.id}>
-            <h3>{v.id}</h3>
+            <h2>{v.id}</h2>
             <p>
               {v.language} · {v.source}
             </p>

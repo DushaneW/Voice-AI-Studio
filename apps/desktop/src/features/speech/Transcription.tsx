@@ -403,9 +403,9 @@ export function Transcription({
       {selected ? (
         <>
           <div className="toolbar">
-            <h3>
+            <h2>
               {t("transcript")} · {selected.language}
-            </h3>
+            </h2>
             <TranscriptRecovery
               key={selected.id}
               id={selected.id}

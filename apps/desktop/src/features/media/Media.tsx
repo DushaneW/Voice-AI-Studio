@@ -106,13 +106,13 @@ export function Media({
       </div>
       {!selected ? (
         <div className="empty">
-          <h3>{t("emptyMedia")}</h3>
+          <h2>{t("emptyMedia")}</h2>
           <p>{t("emptyMediaDetail")}</p>
         </div>
       ) : (
         <section className="panel">
           <div className="toolbar">
-            <h3>{selected.name}</h3>
+            <h2>{selected.name}</h2>
             <button onClick={onAnalyze}>{t("analyze")}</button>
             {onTighten && (
               <button

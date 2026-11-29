@@ -202,7 +202,7 @@ export function Jobs({
           </table>
           {current && (
             <section className="panel">
-              <h3>{t("task")}</h3>
+              <h2>{t("task")}</h2>
               <p>{t(current.state)}</p>
               {current.result && "duration" in current.result && (
                 <p>
@@ -216,7 +216,7 @@ export function Jobs({
               )}
               {current.kind === "validate_project" && current.result && (
                 <section aria-label={t("validationResult")}>
-                  <h4>{t("validationResult")}</h4>
+                  <h3>{t("validationResult")}</h3>
                   <p>
                     {current.result.checked_assets} {t("assets")} ·{" "}
                     {current.result.issue_count} {t("validationIssues")}
@@ -235,7 +235,7 @@ export function Jobs({
               )}
               {current.kind === "plan_repair" && current.result && (
                 <section>
-                  <h4>{t("plan_repair")}</h4>
+                  <h3>{t("plan_repair")}</h3>
                   <p>{t("repairScope")}</p>
                   <ul>
                     {current.result.actions.map((a) => (
@@ -292,7 +292,7 @@ export function Jobs({
         </div>
       ) : (
         <div className="empty">
-          <h3>{t("noJobs")}</h3>
+          <h2>{t("noJobs")}</h2>
           <p>{t("noJobsDetail")}</p>
         </div>
       )}

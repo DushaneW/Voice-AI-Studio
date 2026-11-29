@@ -100,7 +100,7 @@ export function Projects({
       {!shown.length ? (
         <div className="empty">
           <FolderOpen size={32} />
-          <h3>{t("emptyProjects")}</h3>
+          <h2>{t("emptyProjects")}</h2>
           <p>{t("emptyProjectsDetail")}</p>
         </div>
       ) : (
@@ -115,7 +115,7 @@ export function Projects({
                 >
                   {initials(p.name)}
                 </span>
-                <h3>{p.name}</h3>
+                <h2>{p.name}</h2>
                 <span className="project-meta">
                   <span>
                     <Music size={12} /> {p.asset_count} {t("assets")}

@@ -60,7 +60,7 @@ export function SafetyCenter({ t }: { t: (key: Key) => string }) {
       : t(value ? "privateAccess" : "sharedAccess");
   return (
     <section aria-label={t("safetyCenter")}>
-      <h3>{t("safetyCenter")}</h3>
+      <h2>{t("safetyCenter")}</h2>
       <button onClick={() => setRefresh((n) => n + 1)}>
         {t("storageRefresh")}
       </button>
@@ -109,7 +109,7 @@ export function SafetyCenter({ t }: { t: (key: Key) => string }) {
       )}
       {privacy && (
         <>
-          <h4>{t("privacyLocal")}</h4>
+          <h3>{t("privacyLocal")}</h3>
           <p>{t("privacyScope")}</p>
           <p>
             {t(
