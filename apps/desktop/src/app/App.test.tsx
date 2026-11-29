@@ -69,3 +69,11 @@ describe("Disconnected desktop shell", () => {
     expect(screen.getByRole("progressbar").getAttribute("max")).toBe("1");
   });
 });
+describe("Keyboard access", () => {
+  it("offers a skip link to the main content", () => {
+    render(<App />);
+    const link = screen.getByRole("link", { name: "Skip to content" });
+    expect(link.getAttribute("href")).toBe("#main-content");
+    expect(document.getElementById("main-content")?.tagName).toBe("MAIN");
+  });
+});

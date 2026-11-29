@@ -710,4 +710,5 @@ export const pl: Record<Key, string> = {
     "Ten format wymaga FFmpeg. Zainstaluj go i uruchom NEXUS ponownie.",
   encode_failed: "FFmpeg nie zdołał zakodować tego pliku.",
   navigation: "Nawigacja",
+  skipToContent: "Przejdź do treści",
 };

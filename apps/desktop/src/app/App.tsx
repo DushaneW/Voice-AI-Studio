@@ -101,6 +101,9 @@ function AppContent() {
   return (
     <AutosaveInterval.Provider value={prefs.autosave_seconds ?? 0}>
       <div className="application">
+        <a className="skip-link" href="#main-content">
+          {t("skipToContent")}
+        </a>
         {metadataId && (
           <ProjectMetadata
             key={metadataId}
@@ -158,7 +161,7 @@ function AppContent() {
             setPage={navigate}
             t={t}
           />
-          <main>
+          <main id="main-content" tabIndex={-1}>
             <div className="breadcrumb">
               {t("workspace")} / {t(page)}
               <button onClick={() => setDialog("about")}>{t("about")}</button>

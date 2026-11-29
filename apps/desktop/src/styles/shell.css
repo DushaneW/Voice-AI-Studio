@@ -263,3 +263,23 @@ footer {
   margin: var(--space-2) 0;
   font-size: var(--text-md);
 }
+
+/* Visible only when focused: lets keyboard users jump past the navigation. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+main:focus {
+  outline: none;
+}
