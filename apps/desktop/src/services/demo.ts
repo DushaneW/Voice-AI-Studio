@@ -195,6 +195,65 @@ const models = [
   },
 ];
 
+const track = (id: string, name: string, extra = {}) => ({
+  id,
+  name,
+  volume: 1,
+  pan: 0,
+  muted: false,
+  solo: false,
+  locked: false,
+  visible: true,
+  ...extra,
+});
+const clip = (
+  asset: number,
+  track_id: string,
+  offset: number,
+  trim_start: number,
+  trim_end: number,
+  extra = {},
+) => ({
+  asset_id: "a-" + asset,
+  track_id,
+  offset,
+  trim_start,
+  trim_end,
+  gain: 1,
+  fade_in: 0,
+  fade_out: 0,
+  ...extra,
+});
+const documents: Record<string, { revision: number; content: unknown }> = {
+  "p-podcast:timeline": {
+    revision: 4,
+    content: {
+      sample_rate: 48000,
+      channels: 2,
+      loudness_target: -16,
+      tracks: [
+        track("main", "Host"),
+        track("guest", "Guest", { pan: 0.2 }),
+        track("music", "Music", { volume: 0.6 }),
+        track("fx", "Ads", { muted: true }),
+      ],
+      clips: [
+        clip(0, "music", 0, 0, 18.2, { fade_out: 3 }),
+        clip(1, "main", 12, 0, 46, { fade_in: 0.5 }),
+        clip(2, "guest", 30, 4, 52),
+        clip(1, "main", 61, 60, 88),
+        clip(4, "fx", 72, 0, 22, { gain: 0.7 }),
+        clip(3, "music", 92, 0, 30, { fade_in: 2, fade_out: 6, gain: 0.8 }),
+      ],
+      markers: [
+        { id: "m1", time: 12, label: "Intro" },
+        { id: "m2", time: 61, label: "Interview" },
+        { id: "m3", time: 92, label: "Outro" },
+      ],
+    },
+  },
+};
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -323,6 +382,18 @@ export async function demoRequest<T>(
       projects.unshift(project);
       return clone(project) as T;
     }
+  }
+  const documentMatch = path.match(
+    /^\/v1\/projects\/([^/]+)\/documents\/(\w+)$/,
+  );
+  if (documentMatch) {
+    const key = documentMatch[1] + ":" + documentMatch[2];
+    if (method === "PUT") {
+      const input = body as { revision: number; content: unknown };
+      documents[key] = { revision: input.revision + 1, content: input.content };
+      return clone(documents[key]) as T;
+    }
+    return clone(documents[key] ?? { revision: 0, content: {} }) as T;
   }
   if (method === "PATCH" && path.startsWith("/v1/projects/")) {
     const project = projects.find((p) => path.endsWith(p.id));
