@@ -101,7 +101,9 @@ class SettingsInput(BaseModel):
         Field(default_factory=list, max_length=20)
     )
     autosave_seconds: Literal[0, 5, 15, 30, 60] = 0
-    theme: Literal["dark", "light", "system"] = "dark"
+    theme: Literal["dark", "light", "contrast", "system"] = "dark"
+    accent: Literal["mint", "violet", "amber", "sky", "rose"] = "mint"
+    density: Literal["comfortable", "compact"] = "comfortable"
     sidebar_collapsed: bool = False
     model_config = ConfigDict(extra="forbid")
     language: str = Field(pattern="^(en|pl)$")
@@ -504,6 +506,8 @@ def create_app(root: Path, token: str) -> FastAPI:
             "autosave_seconds": 0,
             "language": "en",
             "theme": "dark",
+            "accent": "mint",
+            "density": "comfortable",
             "sidebar_collapsed": False,
             "inspector": True,
             "workspace": "home",

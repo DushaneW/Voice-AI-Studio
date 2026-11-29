@@ -166,6 +166,26 @@ def test_settings_persist(client):
     assert client.get("/v1/settings").json()["language"] == "pl"
 
 
+def test_appearance_settings_round_trip_and_reject_unknown_values(client):
+    base = {"language": "en", "workspace": "home", "inspector": True}
+    defaults = client.get("/v1/settings").json()
+    assert defaults["accent"] == "mint"
+    assert defaults["density"] == "comfortable"
+    r = client.put(
+        "/v1/settings",
+        json={**base, "theme": "contrast", "accent": "violet", "density": "compact"},
+    )
+    assert r.status_code == 200
+    saved = client.get("/v1/settings").json()
+    assert (saved["theme"], saved["accent"], saved["density"]) == (
+        "contrast",
+        "violet",
+        "compact",
+    )
+    assert client.put("/v1/settings", json={**base, "accent": "neon"}).status_code == 422
+    assert client.put("/v1/settings", json={**base, "density": "tiny"}).status_code == 422
+
+
 def test_delete_rejects_active_jobs(tmp_path):
     c = Core(tmp_path / "state")
     p = c.create_project("A")
