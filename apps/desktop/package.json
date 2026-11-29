@@ -10,7 +10,8 @@
     "test": "vitest run",
     "tauri": "tauri",
     "desktop": "node ../../scripts/desktop_dev.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "demo": "vite --host 127.0.0.1 --mode demo"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

@@ -1,10 +1,17 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 export const native = isTauri();
+const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+/** Browser-only preview backed by in-memory sample data (VITE_NEXUS_DEMO=1). */
+export const demo = !native && env?.VITE_NEXUS_DEMO === "1";
 export async function request<T>(
   method: string,
   path: string,
   body?: unknown,
 ): Promise<T> {
+  if (demo) {
+    const { demoRequest } = await import("./demo");
+    return demoRequest<T>(method, path, body);
+  }
   if (!native) throw new Error("desktop_required");
   return invoke<T>("runtime_request", { method, path, body: body ?? null });
 }
