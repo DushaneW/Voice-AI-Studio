@@ -656,4 +656,6 @@ export const pl: Record<Key, string> = {
   invalid_markers: "Znaczniki muszą mieścić się w pierwszej godzinie i mieć krótkie, jednowierszowe etykiety.",
   invalid_loudness_target: "Wybierz jeden z obsługiwanych poziomów głośności.",
   clipInspector: "Zaznaczony klip",
+  outputLevel: "Poziom wyjściowy",
+  integratedLoudness: "Głośność",
 };

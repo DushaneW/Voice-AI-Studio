@@ -650,4 +650,6 @@ export const en = {
   invalid_markers: "Markers must be within the first hour and have short single-line labels.",
   invalid_loudness_target: "Choose one of the supported loudness targets.",
   clipInspector: "Selected clip",
+  outputLevel: "Output level",
+  integratedLoudness: "Loudness",
 } as const;

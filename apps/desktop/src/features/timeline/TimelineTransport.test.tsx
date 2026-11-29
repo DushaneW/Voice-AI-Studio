@@ -56,6 +56,15 @@ class Context {
   createChannelMerger() {
     return new Node();
   }
+  createAnalyser() {
+    const node = new Node() as Node & {
+      fftSize: number;
+      getFloatTimeDomainData: (data: Float32Array) => void;
+    };
+    node.fftSize = 2048;
+    node.getFloatTimeDomainData = (data) => data.fill(0.5);
+    return node;
+  }
 }
 const clip = {
   asset_id: "a",
@@ -123,9 +132,18 @@ it("schedules trimmed audio, excludes muted tracks and closes the context on unm
   const context = Context.instances[0];
   expect(context.sources).toHaveLength(1);
   expect(context.sources[0].start).toHaveBeenCalledWith(0.05, 0.25, 0.75);
+  // gains: [monitor output, pre-fader mix bus, clip level, fade in, …]
   expect(context.gains[0].gain.value).toBe(1);
-  expect(context.gains[1].gain.value).toBe(0.4);
-  expect(context.gains[2].gain.setValueAtTime).toHaveBeenCalledWith(0.5, 0.05);
+  expect(context.gains[2].gain.value).toBe(0.4);
+  expect(context.gains[3].gain.setValueAtTime).toHaveBeenCalledWith(0.5, 0.05);
+  // The fake analyser reports a 0.5 peak: the meter holds -6.0 dBFS.
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("meter", { name: "Output level" })
+        .getAttribute("aria-valuetext"),
+    ).toBe("-6.0 dBFS"),
+  );
   expect(context.gains.at(-1)?.gain.value).toBe(0);
   unmount();
   expect(context.close).toHaveBeenCalledOnce();
