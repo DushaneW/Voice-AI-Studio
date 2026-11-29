@@ -1,26 +1,10 @@
+@import "./tokens.css";
+
 :root {
-  --bg: #151817;
-  --surface: #1b201d;
-  --control: #252b28;
-  --hover: #333b36;
-  --border: #3e4c42;
-  --accent: #b6d9c5;
-  --accent-text: #c9ead6;
-  --accent-surface: #293830;
-  --on-accent: #1b2c22;
-  --warning: #d9c58e;
-  --warning-surface: #29271e;
-  --warning-border: #786842;
-  --overlay: #0008;
-  --foreground: #e1e6e3;
-  --muted: #a3b2a8;
-}
-:root {
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   color: var(--foreground);
   background: var(--bg);
-  font-size: 13px;
-  color-scheme: dark;
+  font-size: var(--text-md);
 }
 * {
   box-sizing: border-box;
@@ -692,24 +676,6 @@ textarea {
   background: var(--control);
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f3f5f4;
-  --surface: #ffffff;
-  --control: #e8eeea;
-  --hover: #d8e4dc;
-  --border: #aebdb3;
-  --accent: #286342;
-  --accent-text: #225839;
-  --accent-surface: #deece3;
-  --on-accent: #ffffff;
-  --warning: #74520b;
-  --warning-surface: #fff2d6;
-  --warning-border: #c2a469;
-  --overlay: #0006;
-  --foreground: #202b24;
-  --muted: #526159;
-}
 
 :focus-visible {
   outline: 2px solid var(--accent);
