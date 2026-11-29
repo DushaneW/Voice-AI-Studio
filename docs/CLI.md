@@ -38,7 +38,7 @@ From a source checkout, run it as `python -m nexus_runtime.cli` from `runtime/`.
 | --- | --- |
 | `-14` | Music streaming services |
 | `-16` | Podcasts and spoken word |
-| `-19` | Audiobooks (stereo-summed mono speech) |
+| `-19` | Mono speech, audiobooks |
 | `-23` | Broadcast, EBU R128 |
 
 Gain is limited so the sample peak stays at or below −1 dBFS. Quiet material

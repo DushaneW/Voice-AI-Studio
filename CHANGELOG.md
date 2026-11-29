@@ -14,8 +14,22 @@
 - Error boundary that keeps the shell usable when one screen fails.
 - Browser demo mode (`npm run demo`) backed by in-memory sample data.
 - Toasts dismiss themselves after a reading-time delay.
+- Timeline arrange view: tracks as lanes, a time ruler with playhead, zoom
+  (buttons, `Ctrl` + wheel, fit to window), snapping to grid, clip edges,
+  markers and playhead, drag to move clips between tracks, edge trimming, fade
+  handles, M/S buttons and keyboard nudging.
+- Timeline markers (saved in the document) with previous/next navigation, and
+  DAW shortcuts: `S` split, `M` marker, `[`/`]` markers, `=`/`-` zoom,
+  `Home`, `Esc`, `Ctrl/⌘ D` duplicate.
+- Integrated loudness measurement (ITU-R BS.1770-4 / EBU R128) in audio
+  analysis, the Media screen and the new `nexus loudness` CLI command.
+- Optional loudness normalization of timeline renders to −14/−16/−19/−23 LUFS
+  with a −1 dBFS peak ceiling.
+- Live output level meter with peak hold during timeline playback.
+- `docs/CLI.md` reference (the README already linked to it).
 
 ### Fixed
+- The waveform cache dropped loudness results; cache entries are now v2.
 - Dialogs focus their first field instead of the close button, so typing in
   the command palette works immediately.
 - Trash panel rendered twice on the Projects and Media screens.
@@ -24,6 +38,8 @@
 - A parametrised subtitle test exceeded the Windows path limit.
 
 ### Changed
+- Waveform analysis is vectorised with NumPy; a two-minute stereo file is
+  analysed in a fraction of a second instead of several seconds.
 - Runtime: expected failures use `DomainError` (stable code, HTTP 409) and
   `NotFound` (404) from `nexus_runtime/errors.py`. A plain `ValueError` is now a
   defect: HTTP 500 `internal_error`, logged by exception class only. Previously
