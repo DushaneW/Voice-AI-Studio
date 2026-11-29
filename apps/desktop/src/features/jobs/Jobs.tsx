@@ -130,7 +130,9 @@ export function Jobs({
                     </small>
                   </td>
                   <td>
-                    {t(j.state)}
+                    <span className="badge" data-state={j.state}>
+                      {t(j.state)}
+                    </span>
                     {j.error && (
                       <small>
                         {t(j.error in en ? (j.error as Key) : "unknownError")}
