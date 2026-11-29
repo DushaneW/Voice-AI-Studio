@@ -73,6 +73,9 @@ pub fn allowed(method: &str, path: &str) -> bool {
         ("GET" | "POST", ["", "v1", "jobs", "archive"]) => true,
         ("POST", ["", "v1", "jobs", "archive", "restore"]) => true,
         ("GET", ["", "v1", "assets", id, "waveform"]) => valid_id(id),
+        ("POST", ["", "v1", "assets", id, "tighten"]) => valid_id(id),
+        ("GET", ["", "v1", "export-presets"]) => true,
+        ("POST", ["", "v1", "exports"]) => true,
         ("DELETE", ["", "v1", "assets", id]) => valid_id(id),
         ("POST", ["", "v1", "trash", "search"]) => true,
         ("POST", ["", "v1", "trash", "project" | "asset", id, "restore"]) => valid_id(id),
@@ -433,6 +436,21 @@ impl Supervisor {
             Some(serde_json::json!({"path":source.to_str().ok_or("invalid_path")?})),
         )
     }
+    /// Copies a finished encode job to `path`, then lets the runtime delete
+    /// its temporary copy. Writes go through a temp file in the target folder.
+    pub fn save_export(&self, job_id: &str, path: &Path) -> Result<(), String> {
+        if !valid_id(job_id) {
+            return Err("invalid_id".into());
+        }
+        let mut response = self.response("GET", &format!("/v1/exports/{job_id}/file"), None)?;
+        let parent = path.parent().ok_or("invalid_path")?;
+        let mut file = tempfile::NamedTempFile::new_in(parent).map_err(|_| "export_write")?;
+        std::io::copy(&mut response, &mut file).map_err(|_| "export_write")?;
+        file.as_file().sync_all().map_err(|_| "export_write")?;
+        file.persist(path).map_err(|_| "export_write")?;
+        let _ = self.json("DELETE", &format!("/v1/exports/{job_id}"), None);
+        Ok(())
+    }
     pub fn export(&self, id: &str, path: &Path) -> Result<(), String> {
         if !valid_id(id) {
             return Err("invalid_id".into());
@@ -555,6 +573,13 @@ mod tests {
             "POST",
             "/v1/projects/no/documents/timeline/restore"
         ));
+        assert!(allowed("POST", &format!("/v1/assets/{id}/tighten")));
+        assert!(!allowed("POST", "/v1/assets/../tighten"));
+        assert!(allowed("GET", "/v1/export-presets"));
+        assert!(allowed("POST", "/v1/exports"));
+        // Encoded files are only reachable through save_export, not the proxy.
+        assert!(!allowed("GET", &format!("/v1/exports/{id}/file")));
+        assert!(!allowed("DELETE", &format!("/v1/exports/{id}")));
         assert!(allowed("POST", "/v1/jobs"));
         assert!(allowed("GET", &format!("/v1/jobs/{id}/status")));
         assert!(!allowed("GET", "/v1/jobs/no/status"));
