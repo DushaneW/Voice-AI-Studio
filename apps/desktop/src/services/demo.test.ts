@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { demoRequest } from "./demo";
+import { demoOverrides, demoRequest } from "./demo";
 import type { Project, Settings } from "../types/domain";
 
 it("serves sample projects and keeps settings writes in memory", async () => {
@@ -21,4 +21,16 @@ it("creates projects and answers unknown reads with an empty list", async () => 
   });
   expect(created.name).toBe("New");
   expect(await demoRequest("GET", "/v1/unknown")).toEqual([]);
+});
+
+it("reads screenshot presets from the query string and ignores junk", () => {
+  expect(
+    demoOverrides("?theme=light&accent=violet&page=settings&lang=pl"),
+  ).toEqual({
+    theme: "light",
+    accent: "violet",
+    workspace: "settings",
+    language: "pl",
+  });
+  expect(demoOverrides("?theme=neon&accent=x&lang=de")).toEqual({});
 });

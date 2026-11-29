@@ -11,8 +11,7 @@ import type {
 } from "../types/domain";
 
 const now = Date.now();
-const ago = (minutes: number) =>
-  new Date(now - minutes * 60_000).toISOString();
+const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 
 const projects: Project[] = [
   {
@@ -124,7 +123,30 @@ let settings: Settings = {
   inspector: true,
   theme: "dark",
   recent_project_ids: ["p-podcast", "p-audiobook"],
+  ...demoOverrides(globalThis.location?.search ?? ""),
 };
+
+/**
+ * `?theme=light&accent=violet&page=settings&lang=pl&project=p-podcast` seeds the
+ * demo so README screenshots can be reproduced from a URL.
+ */
+export function demoOverrides(search: string): Partial<Settings> {
+  const query = new URLSearchParams(search);
+  const value: Partial<Settings> = {};
+  const theme = query.get("theme");
+  if (theme === "dark" || theme === "light" || theme === "contrast")
+    value.theme = theme;
+  const accent = query.get("accent");
+  if (accent && ["mint", "violet", "amber", "sky", "rose"].includes(accent))
+    value.accent = accent as Settings["accent"];
+  const lang = query.get("lang");
+  if (lang === "en" || lang === "pl") value.language = lang;
+  const page = query.get("page");
+  if (page) value.workspace = page as Settings["workspace"];
+  const project = query.get("project");
+  if (project) value.last_project_id = project;
+  return value;
+}
 
 const diagnostics: Diagnostics = {
   application_version: "0.1.0",
