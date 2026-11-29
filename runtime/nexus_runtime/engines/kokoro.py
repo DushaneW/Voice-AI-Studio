@@ -54,6 +54,50 @@ def split_text(text, limit=CHUNK_CHARS):
     return chunks
 
 
+def resolve_voice(model, voice, blend=None):
+    """A voice id, or a style vector mixing `voice` with `blend["voice"]`.
+
+    `blend["weight"]` is the share of the second voice (0 < weight < 1).
+    """
+    available = model.get_voices()
+    if voice not in available:
+        raise DomainError("voice_not_found")
+    if not blend:
+        return voice
+    other, weight = blend["voice"], float(blend["weight"])
+    if other not in available:
+        raise DomainError("voice_not_found")
+    if not 0 < weight < 1:
+        raise DomainError("invalid_voice_blend")
+    style = getattr(model, "get_voice_style", None)
+    if style is None:
+        raise DomainError("voice_blend_unsupported")
+    return style(voice) * (1 - weight) + style(other) * weight
+
+
+def lines(options):
+    """Normalise plain text or a dialogue script into synthesis lines."""
+    script = options.get("script")
+    if not script:
+        return [
+            {
+                "text": options["text"],
+                "voice": options["voice"],
+                "blend": options.get("blend"),
+                "pause": 0.0,
+            }
+        ]
+    return [
+        {
+            "text": line["text"],
+            "voice": line["voice"],
+            "blend": line.get("blend"),
+            "pause": float(line.get("pause", 0.35)),
+        }
+        for line in script
+    ]
+
+
 def synthesize(model_path, options, target, progress, cancelled, engine=None):
     import numpy as np
 
@@ -64,23 +108,29 @@ def synthesize(model_path, options, target, progress, cancelled, engine=None):
     model = engine or CACHE.get(
         ("kokoro", str(model_path)), lambda: load_engine(model_path)
     )
-    if options["voice"] not in model.get_voices():
-        raise DomainError("voice_not_found")
+    plan = []
+    for index, line in enumerate(lines(options)):
+        voice = resolve_voice(model, line["voice"], line["blend"])
+        chunks = split_text(line["text"]) or [line["text"]]
+        for position, chunk in enumerate(chunks):
+            last = position == len(chunks) - 1
+            plan.append((chunk, voice, line["pause"] if last else 0.0, index))
     parts, rate = [], None
-    chunks = split_text(options["text"]) or [options["text"]]
-    for index, chunk in enumerate(chunks):
+    for step, (chunk, voice, pause, _) in enumerate(plan):
         # Cancellation is checked between chunks: one chunk is the longest
         # uninterruptible native call.
         if cancelled():
             raise InterruptedError
         samples, rate = model.create(
             chunk,
-            voice=options["voice"],
+            voice=voice,
             speed=options.get("speed", 1.0),
             lang=options.get("language", "en-us"),
         )
         parts.append(samples)
-        progress(min(0.99, (index + 1) / len(chunks)))
+        if pause > 0 and step < len(plan) - 1:
+            parts.append(np.zeros(int(round(pause * rate)), dtype=samples.dtype))
+        progress(min(0.99, (step + 1) / len(plan)))
     if cancelled():
         raise InterruptedError
     samples = np.concatenate(parts) if len(parts) > 1 else parts[0]
@@ -91,10 +141,13 @@ def synthesize(model_path, options, target, progress, cancelled, engine=None):
         audio.setframerate(rate)
         audio.writeframes(pcm.tobytes())
     progress(1)
+    script = options.get("script")
     return {
         "sample_rate": rate,
         "duration": len(samples) / rate,
-        "voice": options["voice"],
+        "voice": options.get("voice") or script[0]["voice"],
+        "voices": sorted({line["voice"] for line in lines(options)}),
+        "lines": len(lines(options)),
         "model": options["model_id"],
     }
 
