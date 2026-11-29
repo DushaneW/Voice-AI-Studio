@@ -669,4 +669,8 @@ export const pl: Record<Key, string> = {
   dialoguePlaceholder: "Anna: Witaj w programie!\nBen: Dzięki za zaproszenie.",
   cast: "Obsada",
   pauseBetweenLines: "Pauza między kwestiami",
+  translateToEnglish: "Przetłumacz na angielski",
+  translateHint: "Whisper zapisze angielską transkrypcję mowy w dowolnym języku.",
+  skipSilence: "Pomijaj ciszę",
+  skipSilenceHint: "Wykrywanie mowy pomija długie pauzy i ogranicza zmyślony tekst w cichych fragmentach.",
 };

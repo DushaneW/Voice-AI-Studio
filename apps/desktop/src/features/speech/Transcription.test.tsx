@@ -280,3 +280,20 @@ it("splits and retimes segments, supports undo/redo and persists the edited stru
     ).toBe(true),
   );
 });
+it("requests translation and silence skipping only when enabled", async () => {
+  mount();
+  const button = screen.getByRole("button", { name: "Transcribe" });
+  await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Translate to English" }),
+  );
+  fireEvent.click(screen.getByRole("checkbox", { name: "Skip silence" }));
+  fireEvent.click(button);
+  await waitFor(() =>
+    expect(request).toHaveBeenCalledWith(
+      "POST",
+      "/v1/transcribe",
+      expect.objectContaining({ task: "translate", skip_silence: true }),
+    ),
+  );
+});

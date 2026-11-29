@@ -663,4 +663,8 @@ export const en = {
   dialoguePlaceholder: "Anna: Welcome to the show!\nBen: Thanks for having me.",
   cast: "Cast",
   pauseBetweenLines: "Pause between lines",
+  translateToEnglish: "Translate to English",
+  translateHint: "Whisper writes an English transcript of speech in any language.",
+  skipSilence: "Skip silence",
+  skipSilenceHint: "Voice activity detection skips long pauses and reduces invented text in silent parts.",
 } as const;
