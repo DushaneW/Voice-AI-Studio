@@ -254,3 +254,25 @@ def test_engines_without_style_access_refuse_blends(tmp_path):
             lambda: False,
             engine=Plain(),
         )
+
+
+def test_whisper_passes_task_and_silence_skipping(tmp_path, monkeypatch):
+    seen = {}
+
+    class Model:
+        def transcribe(self, *args, **kwargs):
+            seen.update(kwargs)
+            info = SimpleNamespace(duration=1.0, language="pl", language_probability=0.9)
+            return iter([]), info
+
+    monkeypatch.setattr(whisper, "load_model", lambda path, device: Model())
+    result = whisper.transcribe(
+        tmp_path / "a.wav",
+        tmp_path,
+        {"model_id": "whisper-small", "task": "translate", "skip_silence": True},
+        lambda _: None,
+        lambda: False,
+    )
+    assert seen["task"] == "translate" and seen["vad_filter"] is True
+    assert result["task"] == "translate"
+    assert result["language"] == "en" and result["source_language"] == "pl"

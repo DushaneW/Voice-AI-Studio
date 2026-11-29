@@ -119,6 +119,10 @@ class TranscribeInput(BaseModel):
     model_id: str = "whisper-tiny"
     language: str | None = Field(default=None, pattern="^[a-z]{2,3}$")
     device: str = Field(default="cpu", pattern="^(cpu|cuda)$")
+    # "translate" produces an English transcript from any spoken language.
+    task: Literal["transcribe", "translate"] = "transcribe"
+    # Voice activity detection skips long silences and reduces hallucinations.
+    skip_silence: bool = False
 
 
 VOICE_PATTERN = "^[a-z][a-z]_[a-z0-9_]+$"

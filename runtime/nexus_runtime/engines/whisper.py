@@ -27,7 +27,8 @@ def transcribe(path, model_path, options, progress, cancelled):
         language=options.get("language") or None,
         beam_size=5,
         word_timestamps=True,
-        vad_filter=False,
+        task=options.get("task", "transcribe"),
+        vad_filter=bool(options.get("skip_silence", False)),
     )
     output = []
     for segment in segments:
@@ -52,11 +53,15 @@ def transcribe(path, model_path, options, progress, cancelled):
         progress(min(0.99, segment.end / max(info.duration, 0.001)))
     if cancelled():
         raise InterruptedError
+    translated = options.get("task") == "translate"
     return {
         "segments": output,
-        "language": info.language,
+        # A translation is English text; keep the spoken language separately.
+        "language": "en" if translated else info.language,
+        "source_language": info.language,
         "language_probability": info.language_probability,
         "duration": info.duration,
         "model": options["model_id"],
         "device": device,
+        "task": options.get("task", "transcribe"),
     }
