@@ -67,7 +67,7 @@
   --border-strong: #42504b;
   --foreground: #e6ebe8;
   --muted: #9aa8a2;
-  --subtle: #6c7a74;
+  --subtle: #87958f; /* ≥ 4.5:1 on --surface (WCAG AA) */
 
   --accent: #7fdcaa;
   --accent-text: #a6ecc6;
@@ -102,7 +102,7 @@
   --border-strong: #b5c2bc;
   --foreground: #17201c;
   --muted: #55645d;
-  --subtle: #7d8a84;
+  --subtle: #63706a; /* ≥ 4.5:1 on white (WCAG AA) */
 
   --accent: #1f7a4d;
   --accent-text: #186640;
