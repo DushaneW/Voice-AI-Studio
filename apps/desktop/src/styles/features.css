@@ -1,0 +1,176 @@
+/* Feature screens: media, recorder, timeline, transcripts, models, workflows. */
+
+/* ---------- Media asset chips ---------- */
+.asset-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+.asset-list button {
+  display: grid;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  text-align: left;
+  font-weight: 600;
+  overflow: hidden;
+}
+.asset-list button > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asset-list small {
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.asset-list button.selected {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ---------- Waveform ---------- */
+.waveform {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - 0.5px),
+      var(--border) calc(50% - 0.5px),
+      var(--border) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    var(--bg);
+}
+.waveform canvas {
+  border-radius: var(--radius-sm);
+}
+.waveform input[type="range"] {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Recorder ---------- */
+.recorder .toolbar {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+/* ---------- Timeline ---------- */
+.timeline-ruler {
+  padding: var(--space-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--subtle);
+  border-bottom: 1px solid var(--border);
+}
+.timeline-lane {
+  min-height: 48px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(10% - 1px),
+      var(--border) calc(10% - 1px) 10%
+    ),
+    var(--bg);
+}
+.clip-block {
+  min-height: 32px;
+  padding: var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 30%, var(--surface)),
+    var(--accent-surface)
+  );
+  color: var(--accent-text);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--duration-fast) ease;
+}
+.clip-block:hover {
+  filter: brightness(1.12);
+}
+.selected-clip {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--accent-glow);
+}
+.clip-fields {
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.clip-fields label {
+  font-size: var(--text-xs);
+}
+
+/* ---------- Transcript segments ---------- */
+.segment {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) ease;
+}
+.segment:hover {
+  background: color-mix(in srgb, var(--hover) 50%, transparent);
+}
+.segment textarea {
+  margin: 0;
+  background: transparent;
+}
+.active-segment {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-surface);
+}
+.active-segment:hover {
+  background: var(--accent-surface);
+}
+
+/* ---------- Models ---------- */
+.model-card h2,
+.model-card h3 {
+  margin-top: 0;
+}
+.model-card progress {
+  width: 100%;
+  height: 8px;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+/* ---------- Jobs detail / logs ---------- */
+.job-details {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-size: var(--text-xs);
+}
+.hash {
+  font-size: var(--text-2xs);
+  color: var(--subtle);
+}
+
+/* ---------- Workflows ---------- */
+.workflow-template {
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.workflow-template.selected {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.workflow-ready {
+  font-weight: 600;
+}
