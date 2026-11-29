@@ -214,6 +214,28 @@ class JobRunner:
                     result = action(
                         self.core, self.models, job, options, progress, cancelled
                     )
+                elif job["kind"] == "tighten":
+                    from .silence import describe, tighten
+
+                    asset = self.core.asset(job["asset_id"])
+                    temporary = self.core.db.root / (identifier + ".wav")
+                    try:
+                        result = tighten(
+                            self.core.asset_path(job["asset_id"]),
+                            temporary,
+                            options["threshold_db"],
+                            options["min_silence"],
+                            options["keep"],
+                            progress,
+                            cancelled,
+                        )
+                        if cancelled():
+                            raise InterruptedError
+                        result["asset_id"] = self.core.import_file(
+                            job["project_id"], temporary, describe(asset["name"])
+                        )["id"]
+                    finally:
+                        temporary.unlink(missing_ok=True)
                 elif job["kind"] == "timeline":
                     from .timeline import render
 

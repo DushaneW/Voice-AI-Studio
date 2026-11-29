@@ -34,6 +34,7 @@ def job_failed(identifier, kind, exception):
                 if kind
                 in {
                     "analyze",
+                    "tighten",
                     "tts",
                     "transcribe",
                     "timeline",

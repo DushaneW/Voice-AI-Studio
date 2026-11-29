@@ -77,3 +77,26 @@ def test_cancellation(tmp_path):
 def test_output_name():
     assert describe("Interview.wav") == "Interview (tightened).wav"
     assert describe("raw") == "raw (tightened).wav"
+
+
+def test_tighten_job_creates_a_new_asset(tmp_path):
+    from fastapi.testclient import TestClient
+    from nexus_runtime.api import create_app
+    from nexus_runtime.core import Core
+    from nexus_runtime.jobs import JobRunner
+
+    core = Core(tmp_path / "data")
+    project = core.create_project("Pauses")
+    signal = np.concatenate([tone(1), np.zeros(RATE * 2), tone(1)])
+    asset = core.import_file(project["id"], write(tmp_path / "talk.wav", signal))
+    job = core.create_job(
+        asset["id"], "tighten", {"threshold_db": -45, "min_silence": 0.5, "keep": 0.2}
+    )
+    runner = JobRunner(core)
+    runner.execute(runner.claim_next())
+    done = core.job(job["id"])
+    assert done["state"] == "completed", done
+    created = core.asset(done["result"]["asset_id"])
+    assert created["name"] == "talk (tightened).wav"
+    assert created["duration"] == pytest.approx(2.2, abs=0.02)
+    assert core.asset(asset["id"])["duration"] == pytest.approx(4)

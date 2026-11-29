@@ -76,6 +76,13 @@ class JobInput(BaseModel):
     asset_id: str
 
 
+class SilenceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    threshold_db: float = Field(default=-45, ge=-80, le=-10, allow_inf_nan=False)
+    min_silence: float = Field(default=0.8, ge=0.1, le=10, allow_inf_nan=False)
+    keep: float = Field(default=0.3, ge=0, le=10, allow_inf_nan=False)
+
+
 class SettingsInput(BaseModel):
     recording_sample_rate: Literal[24000, 44100, 48000] = 48000
     recording_channels: Literal[1, 2] = 1
@@ -482,6 +489,12 @@ def create_app(root: Path, token: str) -> FastAPI:
     @app.post("/v1/jobs", status_code=201)
     def create_job(data: JobInput):
         return core.create_job(data.asset_id)
+
+    @app.post("/v1/assets/{identifier}/tighten", status_code=201)
+    def tighten_job(identifier: str, data: SilenceInput):
+        if data.keep > data.min_silence:
+            raise DomainError("invalid_silence_options")
+        return core.create_job(identifier, "tighten", data.model_dump())
 
     @app.get("/v1/jobs")
     def jobs():
