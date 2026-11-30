@@ -2,7 +2,7 @@
 
 # NEXUS
 
-**Local-First Audio Workspace, AI Speech Synthesis & Multitrack Production Suite**
+Record, synthesise, transcribe and mix voice, all on your own computer.
 
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
@@ -10,7 +10,6 @@
 [![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-lightgrey.svg)](#installation--downloads)
 [![Privacy](https://img.shields.io/badge/telemetry-none_(100%25_local)-success.svg)](#)
 [![Verify](https://github.com/DushaneW/Voice-AI-Studio/actions/workflows/verify.yml/badge.svg)](https://github.com/DushaneW/Voice-AI-Studio/actions/workflows/verify.yml)
-[![Accessibility](https://img.shields.io/badge/a11y-axe_clean_(WCAG_AA)-success.svg)](docs/VERIFICATION.md)
 
 [Features](#key-features) · [Installation](#installation--downloads) · [Build from Source](#building-from-source) · [CLI Usage](#cli-interface) · [Documentation](#documentation) · [**Polski**](README.pl.md)
 
@@ -18,40 +17,39 @@
 
 ---
 
-**NEXUS** is a self-contained, local-first desktop audio environment engineered for voice production, transcription, and multitrack timeline mixing. Powered by a Rust process supervisor and a local Python/FastAPI inference engine, NEXUS runs speech synthesis (**Kokoro**) and speech-to-text (**Whisper**) directly on your hardware—with zero cloud dependencies and zero telemetry.
+NEXUS is a desktop app for working with voice: record, generate speech, transcribe, cut it together on a timeline and export the result. It runs entirely on your own machine. Speech synthesis (Kokoro) and transcription (Whisper) run locally, there is no account, no cloud upload and no telemetry.
 
-Available in **English** and **Polski**.
+The interface is available in English and Polish.
 
 <p align="center">
   <img src="docs/images/nexus-home.png" alt="NEXUS Home Screen" width="90%" />
   <br>
-  <em>Main project workspace and audio asset manager</em>
+  <em>Home screen</em>
 </p>
 
 <p align="center">
   <img src="docs/images/nexus-settings.png" alt="NEXUS Settings" width="90%" />
   <br>
-  <em>Runtime configuration, model management, and storage preferences</em>
+  <em>Settings</em>
 </p>
 
 ---
 
 ## Key Features
 
-| Module | Capabilities |
-| :--- | :--- |
-| **Workspace & Assets** | Create, rename, favorite, and search projects with recoverable trash management. Managed WAV import/export with automatic **SHA-256** integrity verification and **PCM16** signal analysis (peak detection, RMS in dBFS). |
-| **Local AI Speech (TTS)** | High-quality local voice synthesis powered by **Kokoro**. Chunked audio generation allows instantaneous job cancellation between segments without losing cached engine state. |
-| **AI Transcription (STT)** | Local **Whisper** transcription pipeline paired with a rich transcript editor featuring revision history, multi-speaker tagging, `SRT`/`VTT` import, and `TXT`/`SRT`/`VTT`/`JSON` export. |
-| **Multitrack Timeline** | Non-destructive timeline arrangement supporting up to 32 tracks and 64 clips. Renders master mixes directly to uncompressed WAV (`24` / `44.1` / `48 kHz`, Mono or Stereo). |
-| **Durable Job Engine** | SQLite-backed asynchronous task queue with cancellation, automatic retries, and crash recovery. Dedicated execution lanes isolate heavy model downloads from active media processing. |
-| **Model Manager** | Pinned, checksum-verified weight downloads with built-in pause, resume, integrity verification, and clean uninstallation. |
-| **Export & Delivery** | MP3, AAC, Ogg, Opus, FLAC and WAV export through FFmpeg with delivery presets (podcast, video, ACX audiobook, EBU R128 broadcast), loudness normalization and batch export to a folder. |
-| **Backups & CLI** | Portable, checksummed workspace archives for instant backup/restore, plus a standalone headless CLI for batch operations and automation. |
-| **Interface & Themes** | Token-based design system with **Dark**, **Light** and **High contrast** themes, five accent colours, comfortable/compact density, a home dashboard, fuzzy command palette (`Ctrl/⌘ K`) and a keyboard shortcut sheet (`Shift + ?`). |
-| **Process Security** | Authenticated loopback runtime (`127.0.0.1`), strict Rust supervisor process ownership, and a restricted IPC proxy bridging the UI and backend. |
+- **Projects and media.** Projects with favourites, search, a trash you can restore from and `.nexus` backups. Imported audio is stored as WAV with a SHA-256 checksum. Analysis shows peak, RMS and loudness in LUFS.
+- **Recording.** Record from a microphone with pre-roll and a countdown. Unsaved takes can be recovered after a crash.
+- **Speech synthesis.** Kokoro voices, speed control, blending two voices, and a dialogue mode where every speaker in a script gets their own voice.
+- **Transcription.** Whisper with automatic language detection, translation to English and an option to skip silence. The transcript editor has speakers, undo, revision history, SRT/VTT import and TXT/SRT/VTT/JSON export.
+- **Timeline.** Up to 32 tracks: drag, trim, fade, snap, zoom, markers, mute/solo, a live level meter and keyboard shortcuts. Renders to WAV at 24, 44.1 or 48 kHz, optionally normalised to -14, -16, -19 or -23 LUFS.
+- **Audio tools.** Shorten long pauses in a recording without clicks at the cuts.
+- **Export.** MP3, AAC, Ogg, Opus, FLAC and WAV through FFmpeg, with presets for podcasts, video, ACX audiobooks and broadcast, and batch export to a folder.
+- **Jobs and models.** Long tasks run in a background queue you can cancel and retry. Model downloads are pinned and checked, can be paused and run separately from audio jobs.
+- **Interface.** Dark, light and high contrast themes, five accent colours, a compact mode, a command palette (`Ctrl/⌘ K`) and a shortcut list (`Shift + ?`).
+- **Automation.** A command line tool and a local API for scripting.
+- **Security.** The runtime listens on `127.0.0.1` only, every request needs a per-launch token, and the desktop app forwards only an allowlist of routes.
 
-> **Extended Workspaces:** Advanced pipelines for **Workflows**, **Audiobooks**, and **Dubbing** are built into the engine and can be unlocked in the sidebar by compiling the frontend with `VITE_NEXUS_EXPERIMENTAL=1`.
+The Workflows, Audiobooks and Dubbing screens are still experimental. Build the frontend with `VITE_NEXUS_EXPERIMENTAL=1` to show them.
 
 ---
 
@@ -59,7 +57,7 @@ Available in **English** and **Polski**.
 
 Download the latest prebuilt installer for your platform from the [**Releases**](../../releases) page, or follow the platform-specific instructions below.
 
-### Windows (10 / 11 — x64)
+### Windows (10 / 11, x64)
 1. Download `NEXUS_0.1.0_x64-setup.exe` or `NEXUS_0.1.0_x64_en-US.msi` from Releases.
 2. Run the installer and launch **NEXUS** from the Start Menu.
 3. *(Optional)* Install **FFmpeg** via Winget to enable MP3, M4A, FLAC, OGG, and AAC import:
@@ -187,7 +185,7 @@ python scripts/package_runtime.py
 cd apps/desktop && npm run tauri build
 ```
 
-Target bundles are generated under `apps/desktop/src-tauri/target/release/bundle/`. Build natively on each target OS—see [Platform Builds](docs/PLATFORM_BUILDS.md) for cross-platform details.
+Target bundles are generated under `apps/desktop/src-tauri/target/release/bundle/`. Build on each target OS itself, see [Platform Builds](docs/PLATFORM_BUILDS.md) for cross-platform details.
 
 ---
 
@@ -220,8 +218,8 @@ NEXUS decouples the UI from heavy DSP and neural inference through a three-tier 
 | **File Size Thresholds** | `512 MiB` max import · `32 MiB` direct in-app playback |
 | **Timeline Capacity** | Up to `32 tracks`, `64 clips`, `60 minutes` max sequence length |
 | **Render Sample Rates** | `24 kHz`, `44.1 kHz`, `48 kHz` (Mono / Stereo) |
-| **Metering** | Sample peak & RMS (`dBFS`), integrated loudness (`LUFS`, ITU-R BS.1770-4 / EBU R128), live output meter |
-| **Loudness Targets** | `−14`, `−16`, `−19`, `−23 LUFS` with peak ceiling |
+| **Metering** | Sample peak and RMS (`dBFS`), integrated loudness (`LUFS`, ITU-R BS.1770-4 / EBU R128), live output meter |
+| **Loudness Targets** | `-14`, `-16`, `-19`, `-23 LUFS` with a peak ceiling |
 | **Data Retention** | Safe soft-delete to local recoverable trash (no automatic purging) |
 
 ---
@@ -252,14 +250,14 @@ npx playwright install chromium && npm run e2e
 
 ## Documentation
 
-- [**CLI Reference**](docs/CLI.md) · [**Runtime API**](docs/API.md) — automation without the GUI.
-- [**Architecture Overview**](ARCHITECTURE.md) — Process model, IPC boundaries, and database schema.
-- [**Security Model**](SECURITY.md) — Loopback authentication, token handling, and sandboxing.
-- [**User Guide**](docs/USER_GUIDE.md) · [**Przewodnik (PL)**](docs/pl/PRZEWODNIK.md) — Walkthrough from first start to delivered file.
-- [**FAQ**](docs/FAQ.md) · [**FAQ (PL)**](docs/pl/FAQ.md) · [**Troubleshooting**](docs/TROUBLESHOOTING.md) — Common questions and error codes.
-- [**AI Models**](docs/MODELS.md) — Supported Kokoro & Whisper weights, checksums, and caching.
-- [**Platform Builds**](docs/PLATFORM_BUILDS.md) — OS-specific packaging and installer configuration.
-- [**Verification**](docs/VERIFICATION.md) — What CI proves and the manual release checklist.
+- [**CLI Reference**](docs/CLI.md) · [**Runtime API**](docs/API.md): automation without the window.
+- [**Architecture Overview**](ARCHITECTURE.md): processes, IPC and storage.
+- [**Security Model**](SECURITY.md): loopback auth, tokens and what is isolated.
+- [**User Guide**](docs/USER_GUIDE.md) · [**Przewodnik (PL)**](docs/pl/PRZEWODNIK.md): from first start to an exported file.
+- [**FAQ**](docs/FAQ.md) · [**FAQ (PL)**](docs/pl/FAQ.md) · [**Troubleshooting**](docs/TROUBLESHOOTING.md): common questions and error codes.
+- [**AI Models**](docs/MODELS.md): Kokoro and Whisper downloads, checksums and caching.
+- [**Platform Builds**](docs/PLATFORM_BUILDS.md): building installers per OS.
+- [**Verification**](docs/VERIFICATION.md): what CI checks and what to test by hand before a release.
 - [**Roadmap**](docs/ROADMAP.md) · [**Changelog**](CHANGELOG.md) · [**Contributing**](CONTRIBUTING.md)
 
 ---
