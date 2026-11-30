@@ -15,22 +15,22 @@ the app downloads nothing that is not in that file.
   exact size and a SHA-256 checksum. A file that does not match is rejected.
 - Downloads run in the model lane of the job queue, can be paused and resumed,
   and continue from the partial file after a restart.
-- **Verify** re-checks installed files; **Repair** re-downloads only damaged
-  files; **Uninstall** removes them and drops the cached engine.
+- Verify re-checks installed files, Repair re-downloads only the damaged
+  ones and Uninstall removes them and drops the cached engine.
 - Files live in `<workspace>/models/<model id>/`. Nothing is fetched at import
   time and Whisper is loaded with `local_files_only`, so an installed model
   never contacts the network.
-- **Settings → Allow model downloads** turns all downloads off. In-flight reads
+- Settings → Allow model downloads turns all downloads off. In-flight reads
   stop at the next checkpoint (up to about 30 seconds); installed models keep
   working.
 
 ## Engine notes
 
-- **Whisper** uses INT8 on CPU and FP16 on CUDA. CUDA appears only when
+- Whisper uses INT8 on CPU and FP16 on CUDA. CUDA appears only when
   CTranslate2 reports a device; it is exposed but not certified on every driver.
   Options: language (or automatic detection), *translate to English*, and *skip
   silence* (Silero VAD bundled with faster-whisper; no extra download).
-- **Kokoro** runs on the ONNX Runtime CPU provider with four threads. Voices
+- Kokoro runs on the ONNX Runtime CPU provider with four threads. Voices
   come from `voices-v1.0.bin`; the first letter of a voice id is its language
   (`a` US English, `b` British English, `f` French, `j` Japanese, `z` Chinese,
   `e` Spanish, `h` Hindi, `i` Italian, `p` Brazilian Portuguese). Voice

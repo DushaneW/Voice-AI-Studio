@@ -26,15 +26,15 @@ speech/silence, and encoding of every export format with the real FFmpeg binary
 
 ## Not covered by CI
 
-- **Real model inference.** CI never downloads model weights; Kokoro and
+- Real model inference. CI never downloads model weights; Kokoro and
   Whisper are exercised through fake engines. Synthesis quality, voice blending
   with the installed kokoro-onnx build and Whisper translation need a manual run
   with installed models.
-- **Native dialogs and installers.** Save/open dialogs, folder pickers, the
+- Native dialogs and installers. Save/open dialogs, folder pickers, the
   microphone permission prompt and installed bundles are only checked manually.
-- **Audio devices.** Recording and timeline playback run against mocked Web
+- Audio devices. Recording and timeline playback run against mocked Web
   Audio objects in tests.
-- **CUDA.** GPU transcription is exposed when CTranslate2 reports a device but
+- CUDA. GPU transcription is exposed when CTranslate2 reports a device but
   is not certified on specific drivers.
 
 ## Manual release checklist

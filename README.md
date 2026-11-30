@@ -37,17 +37,17 @@ The interface is available in English and Polish.
 
 ## Key Features
 
-- **Projects and media.** Projects with favourites, search, a trash you can restore from and `.nexus` backups. Imported audio is stored as WAV with a SHA-256 checksum. Analysis shows peak, RMS and loudness in LUFS.
-- **Recording.** Record from a microphone with pre-roll and a countdown. Unsaved takes can be recovered after a crash.
-- **Speech synthesis.** Kokoro voices, speed control, blending two voices, and a dialogue mode where every speaker in a script gets their own voice.
-- **Transcription.** Whisper with automatic language detection, translation to English and an option to skip silence. The transcript editor has speakers, undo, revision history, SRT/VTT import and TXT/SRT/VTT/JSON export.
-- **Timeline.** Up to 32 tracks: drag, trim, fade, snap, zoom, markers, mute/solo, a live level meter and keyboard shortcuts. Renders to WAV at 24, 44.1 or 48 kHz, optionally normalised to -14, -16, -19 or -23 LUFS.
-- **Audio tools.** Shorten long pauses in a recording without clicks at the cuts.
-- **Export.** MP3, AAC, Ogg, Opus, FLAC and WAV through FFmpeg, with presets for podcasts, video, ACX audiobooks and broadcast, and batch export to a folder.
-- **Jobs and models.** Long tasks run in a background queue you can cancel and retry. Model downloads are pinned and checked, can be paused and run separately from audio jobs.
-- **Interface.** Dark, light and high contrast themes, five accent colours, a compact mode, a command palette (`Ctrl/⌘ K`) and a shortcut list (`Shift + ?`).
-- **Automation.** A command line tool and a local API for scripting.
-- **Security.** The runtime listens on `127.0.0.1` only, every request needs a per-launch token, and the desktop app forwards only an allowlist of routes.
+- Projects and media: Projects with favourites, search, a trash you can restore from and `.nexus` backups. Imported audio is stored as WAV with a SHA-256 checksum. Analysis shows peak, RMS and loudness in LUFS.
+- Recording: Record from a microphone with pre-roll and a countdown. Unsaved takes can be recovered after a crash.
+- Speech synthesis: Kokoro voices, speed control, blending two voices, and a dialogue mode where every speaker in a script gets their own voice.
+- Transcription: Whisper with automatic language detection, translation to English and an option to skip silence. The transcript editor has speakers, undo, revision history, SRT/VTT import and TXT/SRT/VTT/JSON export.
+- Timeline: up to 32 tracks with drag, trim, fade, snap, zoom, markers, mute/solo, a live level meter and keyboard shortcuts. Renders to WAV at 24, 44.1 or 48 kHz, optionally normalised to -14, -16, -19 or -23 LUFS.
+- Audio tools: Shorten long pauses in a recording without clicks at the cuts.
+- Export: MP3, AAC, Ogg, Opus, FLAC and WAV through FFmpeg, with presets for podcasts, video, ACX audiobooks and broadcast, and batch export to a folder.
+- Jobs and models: Long tasks run in a background queue you can cancel and retry. Model downloads are pinned and checked, can be paused and run separately from audio jobs.
+- Interface: Dark, light and high contrast themes, five accent colours, a compact mode, a command palette (`Ctrl/⌘ K`) and a shortcut list (`Shift + ?`).
+- Automation: A command line tool and a local API for scripting.
+- Security: The runtime listens on `127.0.0.1` only, every request needs a per-launch token, and the desktop app forwards only an allowlist of routes.
 
 The Workflows, Audiobooks and Dubbing screens are still experimental. Build the frontend with `VITE_NEXUS_EXPERIMENTAL=1` to show them.
 
