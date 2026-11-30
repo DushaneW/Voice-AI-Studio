@@ -25,11 +25,11 @@ The **Home** dashboard shows how many projects and how much audio you have,
 active jobs, free disk space, quick actions and recent activity.
 
 - **New project** (`Ctrl/⌘ N`) — start empty or from a template (podcast,
-  multitrack, audiobook).
+  multitrack audio, audiobook).
 - Project cards show duration, number of files and when you last worked on it.
   The **⋯** menu renames, duplicates, validates, plans repairs, edits metadata or
   moves the project to the trash. The star marks favourites.
-- **Backup project** writes a checksummed `.nexus` archive; **Restore project**
+- **Back up active project** writes a checksummed `.nexus` archive; **Restore project**
   imports it as a new project.
 - Deleted projects and files go to the **Trash** first and can be restored.
 
