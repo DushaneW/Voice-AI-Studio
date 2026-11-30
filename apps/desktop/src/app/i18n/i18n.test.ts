@@ -5,8 +5,25 @@ describe("translations", () => {
   // pl spreads en as a fallback, so a missing Polish key would silently show
   // English. Only words that are identical in both languages may match.
   const SAME_IN_BOTH = [
-    "audio", "dubbing", "ffmpeg", "gpu", "media", "mono", "python",
-    "recordingPreRoll", "rms", "solo", "stereo", "system", "templatePodcast",
+    "audio",
+    "dubbing",
+    "ffmpeg",
+    "gpu",
+    "media",
+    "mono",
+    "python",
+    "recordingPreRoll",
+    "rms",
+    "solo",
+    "stereo",
+    "system",
+    "templatePodcast",
+    "loudnessStreaming",
+    "loudnessBroadcast",
+    "narrator",
+    "presetPodcastMono",
+    "presetAudiobook",
+    "exportFormat",
   ];
 
   it("has no untranslated Polish keys outside the allowlist", () => {
@@ -17,7 +34,10 @@ describe("translations", () => {
   });
 
   it("have no empty strings", () => {
-    for (const [language, table] of [["en", en], ["pl", pl]] as const) {
+    for (const [language, table] of [
+      ["en", en],
+      ["pl", pl],
+    ] as const) {
       for (const [key, value] of Object.entries(table)) {
         expect(value.trim(), `${language}.${key}`).not.toBe("");
       }
@@ -25,7 +45,8 @@ describe("translations", () => {
   });
 
   it("use the same interpolation placeholders in both languages", () => {
-    const placeholders = (text: string) => (text.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort();
+    const placeholders = (text: string) =>
+      (text.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort();
     for (const key of Object.keys(en) as (keyof typeof en)[]) {
       expect(placeholders(pl[key]), key).toEqual(placeholders(en[key]));
     }

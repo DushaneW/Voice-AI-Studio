@@ -1,0 +1,575 @@
+/* Feature screens: media, recorder, timeline, transcripts, models, workflows. */
+
+/* ---------- Media asset chips ---------- */
+.asset-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+.asset-list button {
+  display: grid;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  text-align: left;
+  font-weight: 600;
+  overflow: hidden;
+}
+.asset-list button > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asset-list small {
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.asset-list button.selected {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ---------- Waveform ---------- */
+.waveform {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - 0.5px),
+      var(--border) calc(50% - 0.5px),
+      var(--border) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    var(--bg);
+}
+.waveform canvas {
+  border-radius: var(--radius-sm);
+}
+.waveform input[type="range"] {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Recorder ---------- */
+.recorder .toolbar {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+/* ---------- Timeline ---------- */
+.timeline-ruler {
+  padding: var(--space-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--subtle);
+  border-bottom: 1px solid var(--border);
+}
+.timeline-lane {
+  min-height: 48px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(10% - 1px),
+      var(--border) calc(10% - 1px) 10%
+    ),
+    var(--bg);
+}
+.clip-block {
+  min-height: 32px;
+  padding: var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 30%, var(--surface)),
+    var(--accent-surface)
+  );
+  color: var(--accent-text);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--duration-fast) ease;
+}
+.clip-block:hover {
+  filter: brightness(1.12);
+}
+.selected-clip {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--accent-glow);
+}
+.clip-fields {
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.clip-fields label {
+  font-size: var(--text-xs);
+}
+
+/* ---------- Transcript segments ---------- */
+.segment {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) ease;
+}
+.segment:hover {
+  background: color-mix(in srgb, var(--hover) 50%, transparent);
+}
+.segment textarea {
+  margin: 0;
+  background: transparent;
+}
+.active-segment {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-surface);
+}
+.active-segment:hover {
+  background: var(--accent-surface);
+}
+
+/* ---------- Models ---------- */
+.model-card h2 {
+  margin-top: 0;
+}
+.model-card progress {
+  width: 100%;
+  height: 8px;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+/* ---------- Jobs detail / logs ---------- */
+.job-details {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-size: var(--text-xs);
+}
+.hash {
+  font-size: var(--text-2xs);
+  color: var(--subtle);
+}
+
+/* ---------- Workflows ---------- */
+.workflow-template {
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.workflow-template.selected {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.workflow-ready {
+  font-weight: 600;
+}
+
+/* ---------- Arrange view (multitrack) ---------- */
+.arrange {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  user-select: none;
+}
+.arrange-heads {
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.arrange-corner {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.arrange-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.track-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.track-toggles {
+  display: flex;
+  gap: 3px;
+}
+.track-toggles button {
+  min-height: 22px;
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  box-shadow: none;
+}
+.toggle-mute[aria-pressed="true"] {
+  background: var(--warning-surface);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+.toggle-solo[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--info) 18%, transparent);
+  border-color: var(--info);
+  color: var(--info);
+}
+.arrange-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.arrange-canvas {
+  position: relative;
+  min-width: 100%;
+}
+.arrange-ruler {
+  position: relative;
+  height: 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  cursor: col-resize;
+}
+.arrange-ruler:focus-visible {
+  outline-offset: -2px;
+}
+.tick {
+  position: absolute;
+  bottom: 0;
+  height: 6px;
+  border-left: 1px solid var(--border-strong);
+}
+.tick.major {
+  height: 100%;
+  padding: 4px 0 0 4px;
+  border-left-color: var(--subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--subtle);
+  white-space: nowrap;
+}
+.arrange-lanes {
+  position: relative;
+}
+.arrange-lane {
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--border) 60%, transparent) 0 1px,
+    transparent 1px var(--grid, 80px)
+  );
+}
+.arrange-lane.muted {
+  background-color: color-mix(in srgb, var(--warning-surface) 40%, transparent);
+}
+.arrange-lane.locked {
+  background-color: color-mix(in srgb, var(--hover) 40%, transparent);
+}
+.arrange-clip {
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 32%, var(--surface)),
+    color-mix(in srgb, var(--accent) 16%, var(--surface))
+  );
+  color: var(--foreground);
+  cursor: grab;
+  touch-action: none;
+}
+.arrange-clip:hover {
+  border-color: var(--accent);
+}
+.arrange-clip.selected {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 4px 16px -4px var(--accent-glow);
+  z-index: 2;
+}
+.arrange-clip.dragging {
+  cursor: grabbing;
+  opacity: 0.85;
+  z-index: 3;
+}
+.arrange-clip.locked {
+  cursor: not-allowed;
+  filter: saturate(0.4);
+}
+.arrange-clip:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.clip-fades {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.clip-fades path {
+  fill: rgb(0 0 0 / 0.35);
+}
+:root[data-theme="light"] .clip-fades path {
+  fill: rgb(255 255 255 / 0.55);
+}
+.clip-label,
+.clip-gain {
+  position: absolute;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.clip-label {
+  top: 5px;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+.clip-gain {
+  bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+.clip-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+.clip-handle.start {
+  left: 0;
+}
+.clip-handle.end {
+  right: 0;
+}
+.clip-handle:hover {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.fade-handle {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: 0 -5px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  opacity: 0;
+  cursor: ew-resize;
+  transition: opacity var(--duration-fast) ease;
+}
+.arrange-clip:hover .fade-handle,
+.arrange-clip.selected .fade-handle {
+  opacity: 1;
+}
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  pointer-events: none;
+  z-index: 4;
+}
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
+}
+.marker-flag {
+  position: absolute;
+  top: 2px;
+  z-index: 5;
+  min-height: 16px;
+  max-width: 140px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--warning);
+  color: var(--bg);
+  box-shadow: none;
+  font-size: 9px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.marker-flag:hover:not(:disabled) {
+  background: var(--warning);
+  filter: brightness(1.1);
+}
+.marker-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--warning);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--border);
+}
+.arrange-toolbar button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+.marker-list h2 {
+  margin: 0 0 var(--space-3);
+}
+.marker-list .toolbar {
+  margin-bottom: var(--space-2);
+}
+.marker-list .toolbar > button:first-child {
+  min-width: 76px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* ---------- Level meter ---------- */
+.level-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 30px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.meter-bar {
+  position: relative;
+  width: 8px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(
+    to top,
+    var(--success) 0 50%,
+    var(--warning) 50% 90%,
+    var(--danger) 90%
+  );
+  overflow: hidden;
+}
+/* Covers the unlit part of the bar from the top down. */
+.meter-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc((1 - var(--fill)) * 100%);
+  background: var(--control);
+  transition: height 60ms linear;
+}
+.meter-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--hold) * 100%);
+  height: 2px;
+  background: var(--foreground);
+  opacity: 0.8;
+}
+.meter-readout {
+  align-self: center;
+  min-width: 34px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.meter-readout.clipped {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* ---------- Dialogue cast ---------- */
+.cast-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.cast-list label {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.cast-list label span {
+  display: flex;
+  justify-content: space-between;
+}
+.cast-list small {
+  font-weight: 400;
+}
+
+.tighten-panel {
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-surface);
+}
+.tighten-panel p {
+  margin-top: 0;
+}
+.arrange-markers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 5;
+}

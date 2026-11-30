@@ -10,6 +10,7 @@ running, which keeps the old guarantee that "install, then use" runs in order.
 from __future__ import annotations
 
 import json
+import re
 import threading
 
 from .core import Core, now
@@ -18,6 +19,14 @@ from .errors import DomainError
 from .waveforms import cached_analysis
 
 LANES = ("models", "media")
+
+
+def speech_asset_name(options):
+    """Readable WAV name from the synthesised text or the first script line."""
+    if options.get("script"):
+        first = options["script"][0]["text"]
+        return "Dialogue - " + " ".join(first.split())[:80] + ".wav"
+    return "Speech - " + " ".join(options["text"].split())[:80] + ".wav"
 
 
 class JobRunner:
@@ -206,6 +215,54 @@ class JobRunner:
                     result = action(
                         self.core, self.models, job, options, progress, cancelled
                     )
+                elif job["kind"] == "encode":
+                    from .encode import FORMATS, encode, resolve
+
+                    asset = self.core.asset(job["asset_id"])
+                    extension = FORMATS[resolve(options)["format"]][0]
+                    folder = self.core.db.root / "exports"
+                    folder.mkdir(exist_ok=True)
+                    # Suggested download name only; strip characters that are
+                    # invalid in file names on any desktop platform.
+                    stem = (
+                        re.sub(
+                            r'[\\/:*?"<>|\x00-\x1f]',
+                            "_",
+                            asset["name"].rsplit(".", 1)[0],
+                        ).strip(" .")[:120]
+                        or "audio"
+                    )
+                    result = encode(
+                        self.core.asset_path(job["asset_id"]),
+                        folder / f"{identifier}.{extension}",
+                        options,
+                        progress,
+                        cancelled,
+                        title=stem,
+                    )
+                    result["file_name"] = f"{stem}.{extension}"
+                elif job["kind"] == "tighten":
+                    from .silence import describe, tighten
+
+                    asset = self.core.asset(job["asset_id"])
+                    temporary = self.core.db.root / (identifier + ".wav")
+                    try:
+                        result = tighten(
+                            self.core.asset_path(job["asset_id"]),
+                            temporary,
+                            options["threshold_db"],
+                            options["min_silence"],
+                            options["keep"],
+                            progress,
+                            cancelled,
+                        )
+                        if cancelled():
+                            raise InterruptedError
+                        result["asset_id"] = self.core.import_file(
+                            job["project_id"], temporary, describe(asset["name"])
+                        )["id"]
+                    finally:
+                        temporary.unlink(missing_ok=True)
                 elif job["kind"] == "timeline":
                     from .timeline import render
 
@@ -222,6 +279,16 @@ class JobRunner:
                             channels=options.get("channels", 1),
                             tracks=options.get("tracks"),
                         )
+                        if options.get("loudness_target") is not None:
+                            from .loudness import normalize
+
+                            result.update(
+                                normalize(
+                                    temporary,
+                                    float(options["loudness_target"]),
+                                    cancelled=cancelled,
+                                )
+                            )
                         result["asset_id"] = self.core.import_file(
                             job["project_id"], temporary, "Timeline mix.wav"
                         )["id"]
@@ -246,9 +313,7 @@ class JobRunner:
                         result["asset_id"] = self.core.import_file(
                             job["project_id"],
                             temporary,
-                            "Speech - "
-                            + " ".join(options["text"].split())[:80]
-                            + ".wav",
+                            speech_asset_name(options),
                         )["id"]
                     finally:
                         temporary.unlink(missing_ok=True)

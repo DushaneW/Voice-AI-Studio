@@ -37,6 +37,33 @@ def parser():
         "analyze", help="Analyze an imported asset and persist its job result"
     )
     analysis.add_argument("asset_id")
+    loudness = commands.add_parser(
+        "loudness",
+        help="Measure integrated loudness (EBU R128) of an asset",
+    )
+    loudness.add_argument("asset_id")
+    loudness.add_argument(
+        "--normalize",
+        type=float,
+        choices=[-14.0, -16.0, -19.0, -23.0],
+        help="Write a copy normalized to this LUFS target (requires --output)",
+    )
+    loudness.add_argument("--output", type=Path)
+    tighten = commands.add_parser(
+        "tighten", help="Import a copy of an asset with long pauses shortened"
+    )
+    tighten.add_argument("asset_id")
+    tighten.add_argument("--threshold-db", type=float, default=-45)
+    tighten.add_argument("--min-silence", type=float, default=0.8)
+    tighten.add_argument("--keep", type=float, default=0.3)
+    export = commands.add_parser(
+        "export", help="Encode assets with a delivery preset into a folder"
+    )
+    export.add_argument("asset_ids", nargs="+")
+    export.add_argument("--output-dir", type=Path, required=True)
+    export.add_argument("--preset", default="podcast")
+    export.add_argument("--format")
+    export.add_argument("--bitrate", type=int)
     backup = commands.add_parser("backup")
     backup.add_argument("project_id")
     backup.add_argument(
@@ -244,6 +271,80 @@ def dispatch(core, args):
                 args.output.unlink(missing_ok=True)
                 raise
         return backup
+    if args.command == "export":
+        from .encode import FORMATS, encode, resolve
+
+        options = {
+            "preset": args.preset,
+            "format": args.format,
+            "bitrate": args.bitrate,
+        }
+        settings = resolve(options)
+        extension = FORMATS[settings["format"]][0]
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        results = []
+        for identifier in args.asset_ids:
+            asset = core.asset(identifier)
+            stem = asset["name"].rsplit(".", 1)[0] or "audio"
+            target = args.output_dir / f"{stem}.{extension}"
+            if target.exists():
+                raise FileExistsError(target)
+            partial = target.with_name(target.name + ".partial")
+            try:
+                result = encode(
+                    core.asset_path(asset["id"]),
+                    partial,
+                    options,
+                    lambda _: None,
+                    lambda: False,
+                    title=stem,
+                )
+                partial.replace(target)
+            finally:
+                partial.unlink(missing_ok=True)
+            results.append({**result, "asset_id": asset["id"], "output": str(target)})
+        return results
+    if args.command == "tighten":
+        from .silence import describe, tighten
+
+        asset = core.asset(args.asset_id)
+        temporary = core.db.root / f"cli-tighten-{uuid.uuid4()}.wav"
+        try:
+            result = tighten(
+                core.asset_path(asset["id"]),
+                temporary,
+                args.threshold_db,
+                args.min_silence,
+                args.keep,
+                lambda _: None,
+                lambda: False,
+            )
+            created = core.import_file(
+                asset["project_id"], temporary, describe(asset["name"])
+            )
+        finally:
+            temporary.unlink(missing_ok=True)
+        return {**result, "asset_id": created["id"]}
+    if args.command == "loudness":
+        from .loudness import measure, normalize
+
+        source = core.asset_path(core.asset(args.asset_id)["id"])
+        if args.normalize is None:
+            return measure(source)
+        if args.output is None:
+            raise DomainError("output_required")
+        if args.output.exists():
+            raise FileExistsError(args.output)
+        # Managed assets are never modified; normalize a private copy, then
+        # move it into place so a failed run leaves no partial output.
+        partial = args.output.with_name(args.output.name + ".partial")
+        try:
+            shutil.copyfile(source, partial)
+            result = normalize(partial, args.normalize)
+            partial.replace(args.output)
+        finally:
+            partial.unlink(missing_ok=True)
+        return {**result, "output": str(args.output)}
     if args.command == "analyze":
         from .core import now
 

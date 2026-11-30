@@ -280,13 +280,13 @@ export function VoiceLibrary({
       <div className="project-grid">
         {shown.map((v) => (
           <article className="panel" key={v.id}>
-            <h3>
+            <h2>
               {v.id
                 .split("_")
                 .slice(1)
                 .join(" ")
                 .replace(/^./, (c) => c.toUpperCase())}
-            </h3>
+            </h2>
             <code>{v.id}</code>
             <p>
               {v.language} · {v.source} · {t("voiceLocal")}
@@ -319,7 +319,7 @@ export function VoiceLibrary({
       {!loading && !shown.length && <p>{t("voiceNoMatches")}</p>}
       {voice && (
         <section className="panel">
-          <h3>{voice.id}</h3>
+          <h2>{voice.id}</h2>
           <label>
             {t("voiceTags")}
             <input

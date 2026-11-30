@@ -1,0 +1,33 @@
+# Weekly, grouped dependency updates. Security updates are raised immediately
+# by GitHub regardless of this schedule.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /apps/desktop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      frontend-tooling:
+        patterns: ["eslint*", "@eslint/*", "typescript*", "prettier", "vitest", "@vitest/*", "vite", "@vitejs/*", "jsdom", "@testing-library/*", "@playwright/*", "@axe-core/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react*"]
+      tauri:
+        patterns: ["@tauri-apps/*"]
+  - package-ecosystem: pip
+    directory: /runtime
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      tauri:
+        patterns: ["tauri*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

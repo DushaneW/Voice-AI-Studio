@@ -56,6 +56,7 @@ def test_full_project_import_analyze_playback_flow(client, tmp_path):
     assert jobs[0]["state"] == "completed"
     assert 0 < len(jobs[0]["result"]["peaks"]) <= 640
     assert -7 < jobs[0]["result"]["peak_dbfs"] < -6
+    assert "integrated_lufs" in jobs[0]["result"]
     response = client.get(f"/v1/assets/{asset['id']}/audio")
     assert response.content[:4] == b"RIFF"
     assert client.get("/v1/projects").json()[0]["asset_count"] == 1
@@ -153,6 +154,7 @@ def test_silence_and_cancellation(tmp_path):
         w.writeframes(bytes(4800))
     r = analyze(p, lambda _: None, lambda: False)
     assert r["peak_dbfs"] is None and r["rms_dbfs"] is None
+    assert r["integrated_lufs"] is None
     with pytest.raises(InterruptedError):
         analyze(p, lambda _: None, lambda: True)
 
@@ -164,6 +166,30 @@ def test_settings_persist(client):
     )
     assert r.status_code == 200
     assert client.get("/v1/settings").json()["language"] == "pl"
+
+
+def test_appearance_settings_round_trip_and_reject_unknown_values(client):
+    base = {"language": "en", "workspace": "home", "inspector": True}
+    defaults = client.get("/v1/settings").json()
+    assert defaults["accent"] == "mint"
+    assert defaults["density"] == "comfortable"
+    r = client.put(
+        "/v1/settings",
+        json={**base, "theme": "contrast", "accent": "violet", "density": "compact"},
+    )
+    assert r.status_code == 200
+    saved = client.get("/v1/settings").json()
+    assert (saved["theme"], saved["accent"], saved["density"]) == (
+        "contrast",
+        "violet",
+        "compact",
+    )
+    assert (
+        client.put("/v1/settings", json={**base, "accent": "neon"}).status_code == 422
+    )
+    assert (
+        client.put("/v1/settings", json={**base, "density": "tiny"}).status_code == 422
+    )
 
 
 def test_delete_rejects_active_jobs(tmp_path):

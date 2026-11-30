@@ -11,7 +11,8 @@ from pathlib import Path
 from .errors import DomainError
 from .media import analyze
 
-VERSION = 1
+# v2 adds integrated_lufs; v1 entries are re-analysed on first read.
+VERSION = 2
 MAX_CACHE_BYTES = 65536
 
 
@@ -81,6 +82,13 @@ def read(root: Path, digest: str) -> dict | None:
                 type(value) not in (int, float) or not math.isfinite(value) or value > 0
             ):
                 return None
+        loudness = result["integrated_lufs"]
+        if loudness is not None and (
+            type(loudness) not in (int, float)
+            or not math.isfinite(loudness)
+            or loudness > 10
+        ):
+            return None
         for key in ("duration", "sample_rate", "channels", "frames", "size"):
             value = result[key]
             if (
@@ -95,6 +103,7 @@ def read(root: Path, digest: str) -> dict | None:
                 "peaks",
                 "peak_dbfs",
                 "rms_dbfs",
+                "integrated_lufs",
                 "duration",
                 "sample_rate",
                 "channels",

@@ -65,7 +65,10 @@ export function Sidebar({
   t: (k: Key) => string;
 }) {
   return (
-    <aside className={"sidebar" + (collapsed ? " collapsed" : "")}>
+    <aside
+      className={"sidebar" + (collapsed ? " collapsed" : "")}
+      aria-label={t("navigation")}
+    >
       <div className="sidebar-caption">
         <span>NEXUS STUDIO</span>
         <button

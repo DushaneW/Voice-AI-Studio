@@ -1,0 +1,44 @@
+/* Motion: page entrance and reduced-motion handling. */
+
+.page {
+  animation: page-in var(--duration-slow) var(--ease-out);
+}
+.page .stat-tile,
+.page .project-card {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+.page .stat-tile:nth-child(2),
+.page .project-card:nth-child(2) {
+  animation-delay: 30ms;
+}
+.page .stat-tile:nth-child(3),
+.page .project-card:nth-child(3) {
+  animation-delay: 60ms;
+}
+.page .stat-tile:nth-child(4),
+.page .project-card:nth-child(4) {
+  animation-delay: 90ms;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

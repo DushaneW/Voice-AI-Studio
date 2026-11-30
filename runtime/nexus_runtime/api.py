@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.background import BackgroundTask
 
 from . import VERSION
@@ -76,6 +76,24 @@ class JobInput(BaseModel):
     asset_id: str
 
 
+class ExportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    asset_ids: list[str] = Field(min_length=1, max_length=100)
+    preset: str | None = Field(default=None, max_length=40)
+    format: str | None = Field(default=None, max_length=10)
+    bitrate: int | None = None
+    sample_rate: int | None = None
+    channels: int | None = None
+    loudness_target: int | None = None
+
+
+class SilenceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    threshold_db: float = Field(default=-45, ge=-80, le=-10, allow_inf_nan=False)
+    min_silence: float = Field(default=0.8, ge=0.1, le=10, allow_inf_nan=False)
+    keep: float = Field(default=0.3, ge=0, le=10, allow_inf_nan=False)
+
+
 class SettingsInput(BaseModel):
     recording_sample_rate: Literal[24000, 44100, 48000] = 48000
     recording_channels: Literal[1, 2] = 1
@@ -101,7 +119,9 @@ class SettingsInput(BaseModel):
         Field(default_factory=list, max_length=20)
     )
     autosave_seconds: Literal[0, 5, 15, 30, 60] = 0
-    theme: Literal["dark", "light", "system"] = "dark"
+    theme: Literal["dark", "light", "contrast", "system"] = "dark"
+    accent: Literal["mint", "violet", "amber", "sky", "rose"] = "mint"
+    density: Literal["comfortable", "compact"] = "comfortable"
     sidebar_collapsed: bool = False
     model_config = ConfigDict(extra="forbid")
     language: str = Field(pattern="^(en|pl)$")
@@ -117,18 +137,55 @@ class TranscribeInput(BaseModel):
     model_id: str = "whisper-tiny"
     language: str | None = Field(default=None, pattern="^[a-z]{2,3}$")
     device: str = Field(default="cpu", pattern="^(cpu|cuda)$")
+    # "translate" produces an English transcript from any spoken language.
+    task: Literal["transcribe", "translate"] = "transcribe"
+    # Voice activity detection skips long silences and reduces hallucinations.
+    skip_silence: bool = False
+
+
+VOICE_PATTERN = "^[a-z][a-z]_[a-z0-9_]+$"
+
+
+class VoiceBlend(BaseModel):
+    """Mix a second Kokoro voice into the main one; weight is its share."""
+
+    model_config = ConfigDict(extra="forbid")
+    voice: str = Field(pattern=VOICE_PATTERN)
+    weight: float = Field(gt=0, lt=1, allow_inf_nan=False)
+
+
+class ScriptLine(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    voice: str = Field(pattern=VOICE_PATTERN)
+    text: str = Field(min_length=1, max_length=5000)
+    blend: VoiceBlend | None = None
+    pause: float = Field(default=0.35, ge=0, le=5, allow_inf_nan=False)
 
 
 class TTSInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     project_id: str
     model_id: str = "kokoro-v1"
-    text: str = Field(min_length=1, max_length=5000)
-    voice: str = Field(pattern="^[a-z][a-z]_[a-z0-9_]+$")
+    text: str | None = Field(default=None, min_length=1, max_length=5000)
+    voice: str | None = Field(default=None, pattern=VOICE_PATTERN)
+    blend: VoiceBlend | None = None
+    script: list[ScriptLine] | None = Field(default=None, min_length=1, max_length=200)
     language: str = Field(
         default="en-us", pattern="^(en-us|en-gb|fr-fr|ja|zh|es|hi|it|pt-br)$"
     )
     speed: float = Field(default=1, ge=0.5, le=2)
+
+    @model_validator(mode="after")
+    def one_source(self):
+        if self.script is None:
+            if self.text is None or self.voice is None:
+                raise ValueError("text and voice are required without a script")
+        else:
+            if self.text is not None or self.blend is not None:
+                raise ValueError("script replaces text, voice and blend")
+            if sum(len(line.text) for line in self.script) > 20000:
+                raise ValueError("script too long")
+        return self
 
 
 class SegmentEdit(BaseModel):
@@ -206,6 +263,7 @@ class TimelineInput(BaseModel):
     tracks: list[dict] | None = Field(default=None, min_length=1, max_length=32)
     sample_rate: Literal[24000, 44100, 48000] = 24000
     channels: Literal[1, 2] = 1
+    loudness_target: Literal[-14, -16, -19, -23] | None = None
     model_config = ConfigDict(extra="forbid")
     project_id: str
     clips: list[ClipInput] = Field(min_length=1, max_length=64)
@@ -443,6 +501,60 @@ def create_app(root: Path, token: str) -> FastAPI:
     def create_job(data: JobInput):
         return core.create_job(data.asset_id)
 
+    @app.post("/v1/assets/{identifier}/tighten", status_code=201)
+    def tighten_job(identifier: str, data: SilenceInput):
+        if data.keep > data.min_silence:
+            raise DomainError("invalid_silence_options")
+        return core.create_job(identifier, "tighten", data.model_dump())
+
+    @app.get("/v1/export-presets")
+    def export_presets():
+        from .encode import BITRATES, FORMATS, PRESETS
+
+        return {
+            "presets": PRESETS,
+            "formats": list(FORMATS),
+            "bitrates": list(BITRATES),
+        }
+
+    @app.post("/v1/exports", status_code=201)
+    def create_exports(data: ExportInput):
+        from .encode import resolve
+
+        options = data.model_dump(exclude={"asset_ids"})
+        resolve(options)
+        if len(set(data.asset_ids)) != len(data.asset_ids):
+            raise DomainError("duplicate_assets")
+        projects = {
+            core.asset(identifier)["project_id"] for identifier in data.asset_ids
+        }
+        if len(projects) != 1:
+            raise DomainError("asset_project_mismatch")
+        return [
+            core.create_job(identifier, "encode", options)
+            for identifier in data.asset_ids
+        ]
+
+    @app.get("/v1/exports/{identifier}/file")
+    def export_file(identifier: str):
+        job = core.job(identifier)
+        if job["kind"] != "encode" or job["state"] != "completed":
+            raise DomainError("export_not_ready")
+        result = job["result"]
+        path = core.db.root / "exports" / f"{job['id']}.{result['extension']}"
+        if not path.is_file() or path.is_symlink():
+            raise NotFound("export_missing")
+        return FileResponse(path, filename=result["file_name"])
+
+    @app.delete("/v1/exports/{identifier}", status_code=204)
+    def delete_export(identifier: str):
+        job = core.job(identifier)
+        if job["kind"] != "encode":
+            raise DomainError("export_not_ready")
+        for path in (core.db.root / "exports").glob(job["id"] + ".*"):
+            if path.is_file() and not path.is_symlink():
+                path.unlink(missing_ok=True)
+
     @app.get("/v1/jobs")
     def jobs():
         return core.jobs()
@@ -504,6 +616,8 @@ def create_app(root: Path, token: str) -> FastAPI:
             "autosave_seconds": 0,
             "language": "en",
             "theme": "dark",
+            "accent": "mint",
+            "density": "comfortable",
             "sidebar_collapsed": False,
             "inspector": True,
             "workspace": "home",

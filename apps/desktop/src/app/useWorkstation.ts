@@ -14,6 +14,7 @@ import type {
 import { translator, type Key, en } from "./i18n";
 import { isWorkspaceEnabled, visibleWorkspace } from "./features";
 import { runShortcut, type Command } from "./commands/registry";
+import { applyAppearance } from "./appearance";
 export function useWorkstation() {
   const editorCommands = useEditorCommands();
   const guard = useNavigationGuard();
@@ -31,19 +32,24 @@ export function useWorkstation() {
     inspector: true,
   });
   useEffect(() => {
-    const media = window.matchMedia?.("(prefers-color-scheme: light)");
-    function applyTheme() {
-      document.documentElement.dataset.theme =
-        prefs.theme === "system"
-          ? media?.matches
-            ? "light"
-            : "dark"
-          : (prefs.theme ?? "dark");
+    const light = window.matchMedia?.("(prefers-color-scheme: light)");
+    const contrast = window.matchMedia?.("(prefers-contrast: more)");
+    function apply() {
+      applyAppearance(
+        document.documentElement,
+        { theme: prefs.theme, accent: prefs.accent, density: prefs.density },
+        !!light?.matches,
+        !!contrast?.matches,
+      );
     }
-    applyTheme();
-    media?.addEventListener("change", applyTheme);
-    return () => media?.removeEventListener("change", applyTheme);
-  }, [prefs.theme]);
+    apply();
+    light?.addEventListener("change", apply);
+    contrast?.addEventListener("change", apply);
+    return () => {
+      light?.removeEventListener("change", apply);
+      contrast?.removeEventListener("change", apply);
+    };
+  }, [prefs.theme, prefs.accent, prefs.density]);
   const [jobTarget, setJobTarget] = useState<string | null>(null);
   function openJob(id: string) {
     guard.confirm(() => {
@@ -62,6 +68,7 @@ export function useWorkstation() {
   const [projectId, setProjectId] = useState("");
   const [assetId, setAssetId] = useState("");
   const [palette, setPalette] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTarget, setSearchTarget] = useState<SearchHit | null>(null);
   function openSearchResult(kind: SearchKind, hit: SearchHit) {
@@ -83,6 +90,15 @@ export function useWorkstation() {
   const [target, setTarget] = useState<Project | null>(null);
   const [name, setName] = useState("");
   const [notice, setNotice] = useState("");
+  // Toasts close on their own; long messages stay a little longer to be read.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(
+      () => setNotice(""),
+      Math.min(12000, 4000 + notice.length * 40),
+    );
+    return () => clearTimeout(timer);
+  }, [notice]);
   const t = translator(prefs.language),
     page = visibleWorkspace(prefs.workspace);
   const project = projects.find((p) => p.id === projectId) ?? null,
@@ -235,6 +251,12 @@ export function useWorkstation() {
       run: () => setPalette(true),
     },
     {
+      id: "shortcuts",
+      label: "shortcuts",
+      shortcut: "shift+?",
+      run: () => setShortcutsOpen(true),
+    },
+    {
       id: "exportAudio",
       label: "export",
       enabled: ready && !!asset && !busy,
@@ -339,6 +361,8 @@ export function useWorkstation() {
     asset,
     palette,
     setPalette,
+    shortcutsOpen,
+    setShortcutsOpen,
     dialog,
     setDialog,
     setTarget,

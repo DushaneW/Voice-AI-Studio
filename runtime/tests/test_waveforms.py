@@ -114,3 +114,37 @@ def test_quota_only_removes_generated_files(tmp_path):
     keep.write_bytes(b"preserve")
     waveforms.prune(tmp_path, 1)
     assert not generated.exists() and keep.read_bytes() == b"preserve"
+
+
+def test_analysis_matches_reference_bins_and_is_fast(tmp_path):
+    import math
+    import time
+    import wave
+
+    import numpy as np
+    from nexus_runtime.media import analyze
+
+    rate, seconds = 48000, 120
+    t = np.arange(rate * seconds) / rate
+    left = 0.5 * np.sin(2 * math.pi * 220 * t) * (t / seconds)
+    right = 0.25 * np.sin(2 * math.pi * 330 * t)
+    stereo = (np.stack([left, right], 1) * 32767).astype("<i2")
+    path = tmp_path / "long.wav"
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(2)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(stereo.tobytes())
+    started = time.perf_counter()
+    result = analyze(path, lambda _: None, lambda: False)
+    elapsed = time.perf_counter() - started
+    frames = len(stereo)
+    size = math.ceil(frames / 640)
+    expected = [
+        round(int(np.abs(stereo[i : i + size].astype(np.int32)).max()) / 32768, 6)
+        for i in range(0, frames, size)
+    ]
+    assert result["peaks"] == expected
+    assert result["peak_dbfs"] == pytest.approx(20 * math.log10(0.5), abs=0.01)
+    # Two minutes of 48 kHz stereo used to take several seconds in pure Python.
+    assert elapsed < 2.0

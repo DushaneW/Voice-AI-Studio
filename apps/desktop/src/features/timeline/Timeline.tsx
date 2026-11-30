@@ -8,6 +8,18 @@ import { RecoveryNotice } from "../../components/recovery/RecoveryNotice";
 import { DocumentHistory } from "../../components/history/DocumentHistory";
 import { useUnsavedChanges } from "../../app/UnsavedChanges";
 import { useEffect, useState } from "react";
+import {
+  Flag,
+  Magnet,
+  Maximize2,
+  SkipBack,
+  SkipForward,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { ArrangeView, type Marker } from "./ArrangeView";
+import { DEFAULT_ZOOM, formatTimecode, stepZoom } from "./arrange";
 import { useHistory } from "../../hooks/useHistory";
 import { request } from "../../services/runtime";
 import type { Asset, Settings } from "../../types/domain";
@@ -42,18 +54,30 @@ interface Clip {
   fade_in: number;
   fade_out: number;
 }
+type LoudnessTarget = -14 | -16 | -19 | -23 | null;
 interface TimelineDocument {
   clips: Clip[];
   tracks: Track[];
   sample_rate: number;
   channels: number;
+  markers: Marker[];
+  loudness_target: LoudnessTarget;
 }
 const initialDocument = (): TimelineDocument => ({
   clips: [],
   tracks: [mainTrack()],
   sample_rate: 48000,
   channels: 2,
+  markers: [],
+  loudness_target: null,
 });
+const LOUDNESS: { value: LoudnessTarget; label: Key }[] = [
+  { value: null, label: "loudnessOff" },
+  { value: -14, label: "loudnessStreaming" },
+  { value: -16, label: "loudnessPodcast" },
+  { value: -19, label: "loudnessAudiobook" },
+  { value: -23, label: "loudnessBroadcast" },
+];
 export function Timeline({
   defaults,
   projectId,
@@ -70,7 +94,46 @@ export function Timeline({
   onQueued: () => void;
 }) {
   const history = useHistory<TimelineDocument>(initialDocument());
-  const { clips, tracks, sample_rate: sampleRate, channels } = history.value;
+  const {
+    clips,
+    tracks,
+    sample_rate: sampleRate,
+    channels,
+    markers,
+    loudness_target: loudnessTarget,
+  } = history.value;
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const [snap, setSnap] = useState(true);
+  const [fitRequest, setFitRequest] = useState(0);
+  function setMarkers(value: Marker[]) {
+    history.set({
+      ...history.value,
+      markers: [...value].sort((a, b) => a.time - b.time),
+    });
+    setDirty(true);
+  }
+  function addMarker() {
+    if (saving || !loaded || markers.length >= 200) return;
+    setMarkers([
+      ...markers,
+      {
+        id: crypto.randomUUID(),
+        time: Math.round(cursor * 1000) / 1000,
+        label: `${t("markers")} ${markers.length + 1}`,
+      },
+    ]);
+  }
+  function jumpMarker(direction: 1 | -1) {
+    const target =
+      direction > 0
+        ? markers.find((marker) => marker.time > cursor + 0.001)
+        : [...markers].reverse().find((marker) => marker.time < cursor - 0.001);
+    if (target) seek(target.time);
+  }
+  function seek(time: number) {
+    setCursor(time);
+    setSeekVersion((v) => v + 1);
+  }
   const setClips = (value: Clip[]) =>
     history.set({ ...history.value, clips: value });
   const setSampleRate = (value: number) =>
@@ -197,6 +260,7 @@ export function Timeline({
           channels,
           tracks,
           clips,
+          loudness_target: loudnessTarget,
         });
       }
       clean();
@@ -317,6 +381,65 @@ export function Timeline({
           enabled: !!clipboard,
           run: pasteClip,
         },
+        // DAW-style single keys; ignored while typing in a field.
+        {
+          id: "timeline-split",
+          label: "splitClip",
+          shortcut: "s",
+          enabled: !!selected && !saving,
+          run: () => editSelected("split"),
+        },
+        {
+          id: "timeline-duplicate",
+          label: "duplicateClip",
+          shortcut: "mod+d",
+          enabled: !!selected && !saving,
+          run: () => editSelected("duplicate"),
+        },
+        {
+          id: "timeline-marker",
+          label: "addMarker",
+          shortcut: "m",
+          enabled: loaded && !saving,
+          run: addMarker,
+        },
+        {
+          id: "timeline-previous-marker",
+          label: "previousMarker",
+          shortcut: "[",
+          run: () => jumpMarker(-1),
+        },
+        {
+          id: "timeline-next-marker",
+          label: "nextMarker",
+          shortcut: "]",
+          run: () => jumpMarker(1),
+        },
+        {
+          id: "timeline-zoom-in",
+          label: "zoomIn",
+          shortcut: "=",
+          run: () => setZoom(stepZoom(zoom, 1)),
+        },
+        {
+          id: "timeline-zoom-out",
+          label: "zoomOut",
+          shortcut: "-",
+          run: () => setZoom(stepZoom(zoom, -1)),
+        },
+        {
+          id: "timeline-start",
+          label: "editCursor",
+          shortcut: "home",
+          run: () => seek(0),
+        },
+        {
+          id: "timeline-deselect",
+          label: "close",
+          shortcut: "escape",
+          enabled: selectedClip !== null,
+          run: () => setSelectedClip(null),
+        },
       ]);
     }
     window.addEventListener("keydown", keyboard);
@@ -330,10 +453,6 @@ export function Timeline({
     setClips(clips.map((c, i) => (i === index ? { ...c, [key]: value } : c)));
     setDirty(true);
   }
-  const end = Math.max(
-    1,
-    ...clips.map((c) => c.offset + c.trim_end - c.trim_start),
-  );
   return !projectId ? (
     <div className="empty">{t("selectProject")}</div>
   ) : (
@@ -453,6 +572,29 @@ export function Timeline({
           <option value={1}>Mono</option>
           <option value={2}>Stereo</option>
         </select>
+        <label>
+          {t("loudnessTarget")}
+          <select
+            aria-label={t("loudnessTarget")}
+            value={loudnessTarget ?? ""}
+            disabled={saving || !loaded}
+            onChange={(e) => {
+              history.set({
+                ...history.value,
+                loudness_target: e.target.value
+                  ? (Number(e.target.value) as LoudnessTarget)
+                  : null,
+              });
+              setDirty(true);
+            }}
+          >
+            {LOUDNESS.map((option) => (
+              <option key={option.label} value={option.value ?? ""}>
+                {t(option.label)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <TimelineTransport
         defaults={defaults}
@@ -465,6 +607,154 @@ export function Timeline({
         disabled={saving || !loaded || !!draft.pending}
         t={t}
       />
+      <div className="toolbar arrange-toolbar">
+        <button
+          className="icon-button"
+          aria-label={t("zoomOut")}
+          title={t("zoomOut")}
+          onClick={() => setZoom(stepZoom(zoom, -1))}
+        >
+          <ZoomOut size={15} />
+        </button>
+        <button
+          className="icon-button"
+          aria-label={t("zoomIn")}
+          title={t("zoomIn")}
+          onClick={() => setZoom(stepZoom(zoom, 1))}
+        >
+          <ZoomIn size={15} />
+        </button>
+        <button
+          className="icon-button"
+          aria-label={t("zoomFit")}
+          title={t("zoomFit")}
+          onClick={() => setFitRequest((value) => value + 1)}
+        >
+          <Maximize2 size={15} />
+        </button>
+        <button
+          aria-pressed={snap}
+          title={t("snapToGrid")}
+          onClick={() => setSnap(!snap)}
+        >
+          <Magnet size={15} />
+          {t("snapToGrid")}
+        </button>
+        <span className="toolbar-divider" />
+        <button
+          disabled={saving || !loaded || markers.length >= 200}
+          title={`${t("addMarker")} (M)`}
+          onClick={addMarker}
+        >
+          <Flag size={15} />
+          {t("addMarker")}
+        </button>
+        <button
+          className="icon-button"
+          aria-label={t("previousMarker")}
+          title={t("previousMarker")}
+          disabled={!markers.length}
+          onClick={() => jumpMarker(-1)}
+        >
+          <SkipBack size={15} />
+        </button>
+        <button
+          className="icon-button"
+          aria-label={t("nextMarker")}
+          title={t("nextMarker")}
+          disabled={!markers.length}
+          onClick={() => jumpMarker(1)}
+        >
+          <SkipForward size={15} />
+        </button>
+        <span className="toolbar-divider" />
+        <button
+          disabled={!selected || saving || selectedTrack?.locked}
+          onClick={() => editSelected("split")}
+        >
+          {t("splitClip")}
+        </button>
+        <button
+          disabled={
+            !selected || saving || selectedTrack?.locked || clips.length >= 64
+          }
+          onClick={() => editSelected("duplicate")}
+        >
+          {t("duplicateClip")}
+        </button>
+        <button
+          disabled={!selected || saving}
+          onClick={() => editSelected("copy")}
+        >
+          {t("copyClip")}
+        </button>
+        <button
+          disabled={!clipboard || saving || clips.length >= 64}
+          onClick={pasteClip}
+        >
+          {t("pasteClip")}
+        </button>
+      </div>
+      <ArrangeView
+        tracks={tracks}
+        clips={clips}
+        assets={assets}
+        markers={markers}
+        cursor={cursor}
+        zoom={zoom}
+        snap={snap}
+        selected={selectedClip}
+        disabled={saving || !loaded}
+        t={t}
+        onSelect={setSelectedClip}
+        onSeek={seek}
+        onZoom={setZoom}
+        fitRequest={fitRequest}
+        onMarkerSeek={(marker) => seek(marker.time)}
+        onTrackChange={updateTrack}
+        onClipChange={(index, clip) => {
+          setClips(clips.map((c, i) => (i === index ? (clip as Clip) : c)));
+          setDirty(true);
+        }}
+      />
+      {markers.length > 0 && (
+        <section className="panel marker-list" aria-label={t("markers")}>
+          <h2>{t("markers")}</h2>
+          {markers.map((marker) => (
+            <div className="toolbar" key={marker.id}>
+              <button onClick={() => seek(marker.time)}>
+                {formatTimecode(marker.time, 0.1)}
+              </button>
+              <input
+                aria-label={t("markerLabel")}
+                value={marker.label}
+                maxLength={120}
+                disabled={saving}
+                onChange={(e) =>
+                  setMarkers(
+                    markers.map((item) =>
+                      item.id === marker.id
+                        ? { ...item, label: e.target.value.replace(/\s/g, " ") }
+                        : item,
+                    ),
+                  )
+                }
+              />
+              <button
+                className="icon-button"
+                aria-label={t("removeMarker")}
+                title={t("removeMarker")}
+                disabled={saving}
+                onClick={() =>
+                  setMarkers(markers.filter((item) => item.id !== marker.id))
+                }
+              >
+                <X size={14} />
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
       <DocumentHistory
         key={projectId}
         projectId={projectId}
@@ -483,7 +773,7 @@ export function Timeline({
       />
       <section className="panel" aria-label={t("tracks")}>
         <div className="toolbar">
-          <h3>{t("tracks")}</h3>
+          <h2>{t("tracks")}</h2>
           <button
             disabled={saving || !loaded || tracks.length >= 32}
             onClick={() => {
@@ -567,54 +857,6 @@ export function Timeline({
           </div>
         ))}
       </section>
-      <div className="toolbar">
-        <label>
-          {t("editCursor")}
-          <input
-            type="range"
-            min="0"
-            max={end}
-            step="0.01"
-            value={cursor}
-            onChange={(e) => {
-              setCursor(Number(e.target.value));
-              setSeekVersion((v) => v + 1);
-            }}
-          />
-          <output>{cursor.toFixed(2)} s</output>
-        </label>
-        <button
-          disabled={!selected || saving || selectedTrack?.locked}
-          onClick={() => editSelected("split")}
-        >
-          {t("splitClip")}
-        </button>
-        <button
-          disabled={
-            !selected || saving || selectedTrack?.locked || clips.length >= 64
-          }
-          onClick={() => editSelected("duplicate")}
-        >
-          {t("duplicateClip")}
-        </button>
-        <button
-          disabled={!selected || saving}
-          onClick={() => editSelected("copy")}
-        >
-          {t("copyClip")}
-        </button>
-        <button
-          disabled={!clipboard || saving || clips.length >= 64}
-          onClick={pasteClip}
-        >
-          {t("pasteClip")}
-        </button>
-      </div>
-      <div className="timeline-ruler">
-        <span>0 s</span>
-        <span>{(end / 2).toFixed(1)} s</span>
-        <span>{end.toFixed(1)} s</span>
-      </div>
       {clips.map((c, index) => (
         <section
           className={
@@ -628,24 +870,6 @@ export function Timeline({
             false
           }
         >
-          <div className="timeline-lane">
-            <div
-              className="clip-block"
-              style={{
-                marginLeft: (c.offset / end) * 100 + "%",
-                width:
-                  Math.max(1, ((c.trim_end - c.trim_start) / end) * 100) + "%",
-              }}
-            >
-              <button
-                aria-pressed={selectedClip === index}
-                onClick={() => setSelectedClip(index)}
-              >
-                {assets.find((a) => a.id === c.asset_id)?.name ??
-                  `${t("addClip")} ${index + 1}`}
-              </button>
-            </div>
-          </div>
           <div className="toolbar">
             <strong>
               {index + 1}. {assets.find((a) => a.id === c.asset_id)?.name}

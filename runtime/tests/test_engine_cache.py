@@ -170,3 +170,111 @@ def test_uninstalling_a_model_drops_its_cached_engine(tmp_path):
     assert len(CACHE) == 1
     m.action("test", "uninstall")
     assert len(CACHE) == 0
+
+
+class FakeStyles(FakeKokoro):
+    def get_voices(self):
+        return ["af_test", "bm_test"]
+
+    def get_voice_style(self, name):
+        return np.full((4, 1, 8), 1.0 if name == "af_test" else 3.0, "float32")
+
+    def create(self, text, voice, speed, lang):
+        self.calls.append((text, voice if isinstance(voice, str) else voice.mean()))
+        return np.full(2400, 0.25, dtype="float32"), 24000
+
+
+def test_dialogue_script_uses_each_voice_and_inserts_pauses(tmp_path):
+    fake = FakeStyles()
+    target = tmp_path / "dialogue.wav"
+    result = kokoro.synthesize(
+        tmp_path,
+        {
+            "model_id": "kokoro-v1",
+            "script": [
+                {"voice": "af_test", "text": "Hello there.", "pause": 0.5},
+                {"voice": "bm_test", "text": "Hi!", "pause": 0.5},
+            ],
+        },
+        target,
+        lambda _: None,
+        lambda: False,
+        engine=fake,
+    )
+    assert [voice for _, voice in fake.calls] == ["af_test", "bm_test"]
+    # Two 0.1 s lines with one 0.5 s pause between them (none after the last).
+    with wave.open(str(target)) as audio:
+        assert audio.getnframes() == 2400 * 2 + 12000
+    assert result["voices"] == ["af_test", "bm_test"] and result["lines"] == 2
+
+
+def test_voice_blend_mixes_style_vectors(tmp_path):
+    fake = FakeStyles()
+    kokoro.synthesize(
+        tmp_path,
+        options("Blend.") | {"blend": {"voice": "bm_test", "weight": 0.25}},
+        tmp_path / "blend.wav",
+        lambda _: None,
+        lambda: False,
+        engine=fake,
+    )
+    assert fake.calls[0][1] == pytest.approx(1.5)
+
+
+@pytest.mark.parametrize(
+    "blend,error",
+    [
+        ({"voice": "missing", "weight": 0.5}, "voice_not_found"),
+        ({"voice": "bm_test", "weight": 1.0}, "invalid_voice_blend"),
+    ],
+)
+def test_invalid_blends_are_rejected(tmp_path, blend, error):
+    with pytest.raises(ValueError, match=error):
+        kokoro.synthesize(
+            tmp_path,
+            options("x") | {"blend": blend},
+            tmp_path / "x.wav",
+            lambda _: None,
+            lambda: False,
+            engine=FakeStyles(),
+        )
+
+
+def test_engines_without_style_access_refuse_blends(tmp_path):
+    class Plain(FakeKokoro):
+        def get_voices(self):
+            return ["af_test", "bm_test"]
+
+    with pytest.raises(ValueError, match="voice_blend_unsupported"):
+        kokoro.synthesize(
+            tmp_path,
+            options("x") | {"blend": {"voice": "bm_test", "weight": 0.5}},
+            tmp_path / "x.wav",
+            lambda _: None,
+            lambda: False,
+            engine=Plain(),
+        )
+
+
+def test_whisper_passes_task_and_silence_skipping(tmp_path, monkeypatch):
+    seen = {}
+
+    class Model:
+        def transcribe(self, *args, **kwargs):
+            seen.update(kwargs)
+            info = SimpleNamespace(
+                duration=1.0, language="pl", language_probability=0.9
+            )
+            return iter([]), info
+
+    monkeypatch.setattr(whisper, "load_model", lambda path, device: Model())
+    result = whisper.transcribe(
+        tmp_path / "a.wav",
+        tmp_path,
+        {"model_id": "whisper-small", "task": "translate", "skip_silence": True},
+        lambda _: None,
+        lambda: False,
+    )
+    assert seen["task"] == "translate" and seen["vad_filter"] is True
+    assert result["task"] == "translate"
+    assert result["language"] == "en" and result["source_language"] == "pl"

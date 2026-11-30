@@ -3,13 +3,16 @@ import type { Asset, Job, Analysis } from "../../types/domain";
 import type { Key } from "../../app/i18n";
 import { audioUrl, request } from "../../services/runtime";
 import { Waveform } from "../../components/audio/Waveform";
+import { TightenPanel, type TightenOptions } from "./TightenPanel";
 export function Media({
   assets,
   selected,
   onSelect,
   jobs,
   onAnalyze,
+  onTighten,
   onExport,
+  onExportAs,
   onTrash,
   t,
 }: {
@@ -18,7 +21,9 @@ export function Media({
   onSelect: (id: string) => void;
   jobs: Job[];
   onAnalyze: () => void;
+  onTighten?: (options: TightenOptions) => void;
   onExport: () => void;
+  onExportAs?: () => void;
   onTrash: () => void;
   t: (k: Key) => string;
 }) {
@@ -28,6 +33,7 @@ export function Media({
   const [error, setError] = useState(false);
   const [cached, setCached] = useState<Analysis | null>(null);
   const [cacheError, setCacheError] = useState(false);
+  const [tightening, setTightening] = useState(false);
   useEffect(() => {
     let live = true;
     setCached(null);
@@ -100,17 +106,41 @@ export function Media({
       </div>
       {!selected ? (
         <div className="empty">
-          <h3>{t("emptyMedia")}</h3>
+          <h2>{t("emptyMedia")}</h2>
           <p>{t("emptyMediaDetail")}</p>
         </div>
       ) : (
         <section className="panel">
           <div className="toolbar">
-            <h3>{selected.name}</h3>
+            <h2>{selected.name}</h2>
             <button onClick={onAnalyze}>{t("analyze")}</button>
+            {onTighten && (
+              <button
+                aria-expanded={tightening}
+                onClick={() => setTightening(!tightening)}
+              >
+                {t("tightenPauses")}
+              </button>
+            )}
             <button onClick={onExport}>{t("export")}</button>
+            {onExportAs && (
+              <button className="primary" onClick={onExportAs}>
+                {t("exportAs")}
+              </button>
+            )}
             <button onClick={onTrash}>{t("moveToTrash")}</button>
           </div>
+          {tightening && onTighten && (
+            <TightenPanel
+              t={t}
+              disabled={false}
+              onCancel={() => setTightening(false)}
+              onSubmit={(options) => {
+                setTightening(false);
+                onTighten(options);
+              }}
+            />
+          )}
           {result ? (
             <>
               <Waveform
@@ -122,6 +152,13 @@ export function Media({
               <p>
                 {t("peak")}: {result.peak_dbfs?.toFixed(2) ?? t("silence")} dBFS
                 · {t("rms")}: {result.rms_dbfs?.toFixed(2) ?? t("silence")} dBFS
+                {result.integrated_lufs !== undefined && (
+                  <>
+                    {" "}
+                    · {t("integratedLoudness")}:{" "}
+                    {result.integrated_lufs?.toFixed(1) ?? t("silence")} LUFS
+                  </>
+                )}
               </p>
             </>
           ) : (

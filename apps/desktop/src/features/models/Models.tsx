@@ -96,7 +96,7 @@ export function Models({
         shown.map((m) => (
           <article className="panel model-card" key={m.id}>
             <div className="toolbar">
-              <h3>{m.name}</h3>
+              <h2>{m.name}</h2>
               <span>{m.state}</span>
             </div>
             <p>

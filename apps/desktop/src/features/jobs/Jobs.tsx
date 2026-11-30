@@ -1,5 +1,5 @@
 import { JobEvents } from "./JobEvents";
-import { request } from "../../services/runtime";
+import { request, saveExport } from "../../services/runtime";
 import { useEffect, useState } from "react";
 import type { Job, Asset } from "../../types/domain";
 import { en, type Key } from "../../app/i18n";
@@ -97,22 +97,26 @@ export function Jobs({
             <tbody>
               {displayed.map((j) => (
                 <tr key={j.id}>
-                  <td>
+                  <td className="job-task">
                     <button
+                      className="job-open"
+                      aria-expanded={selected === j.id}
                       onClick={() =>
                         setSelected(selected === j.id ? null : j.id)
                       }
                     >
                       {t("open")}
                     </button>
-                    {assets.find((a) => a.id === j.asset_id)?.name ??
-                      t(
-                        j.kind === "transcribe"
-                          ? "transcription"
-                          : j.kind === "analyze"
-                            ? "analyze"
-                            : j.kind,
-                      )}
+                    <strong>
+                      {assets.find((a) => a.id === j.asset_id)?.name ??
+                        t(
+                          j.kind === "transcribe"
+                            ? "transcription"
+                            : j.kind === "analyze"
+                              ? "analyze"
+                              : j.kind,
+                        )}
+                    </strong>
                     {j.kind === "model_operation" && (
                       <small>
                         {j.model_id ?? j.result?.model_id} ·{" "}
@@ -130,7 +134,9 @@ export function Jobs({
                     </small>
                   </td>
                   <td>
-                    {t(j.state)}
+                    <span className="badge" data-state={j.state}>
+                      {t(j.state)}
+                    </span>
                     {j.error && (
                       <small>
                         {t(j.error in en ? (j.error as Key) : "unknownError")}
@@ -141,11 +147,26 @@ export function Jobs({
                     <progress max={1} value={j.progress ?? undefined} />
                     <span>
                       {j.progress === null
-                        ? "—"
+                        ? "-"
                         : Math.round(j.progress * 100) + "%"}
                     </span>
                   </td>
                   <td>
+                    {j.kind === "encode" &&
+                      j.state === "completed" &&
+                      j.result && (
+                        <button
+                          className="primary"
+                          onClick={() => {
+                            const name = j.result!.file_name;
+                            saveExport(j.id, name).catch((error) =>
+                              onError(String(error)),
+                            );
+                          }}
+                        >
+                          {t("saveFile")}
+                        </button>
+                      )}
                     {j.kind === "duplicate_project" && j.result && (
                       <button
                         onClick={() => onOpenProject?.(j.result!.project_id)}
@@ -181,7 +202,7 @@ export function Jobs({
           </table>
           {current && (
             <section className="panel">
-              <h3>{t("task")}</h3>
+              <h2>{t("task")}</h2>
               <p>{t(current.state)}</p>
               {current.result && "duration" in current.result && (
                 <p>
@@ -195,7 +216,7 @@ export function Jobs({
               )}
               {current.kind === "validate_project" && current.result && (
                 <section aria-label={t("validationResult")}>
-                  <h4>{t("validationResult")}</h4>
+                  <h3>{t("validationResult")}</h3>
                   <p>
                     {current.result.checked_assets} {t("assets")} ·{" "}
                     {current.result.issue_count} {t("validationIssues")}
@@ -203,7 +224,7 @@ export function Jobs({
                   <ul>
                     {current.result.issues.map((issue, index) => (
                       <li key={index}>
-                        {issue.kind}: {issue.id} — {issue.code}
+                        {issue.kind}: {issue.id}: {issue.code}
                       </li>
                     ))}
                   </ul>
@@ -214,7 +235,7 @@ export function Jobs({
               )}
               {current.kind === "plan_repair" && current.result && (
                 <section>
-                  <h4>{t("plan_repair")}</h4>
+                  <h3>{t("plan_repair")}</h3>
                   <p>{t("repairScope")}</p>
                   <ul>
                     {current.result.actions.map((a) => (
@@ -271,7 +292,7 @@ export function Jobs({
         </div>
       ) : (
         <div className="empty">
-          <h3>{t("noJobs")}</h3>
+          <h2>{t("noJobs")}</h2>
           <p>{t("noJobsDetail")}</p>
         </div>
       )}

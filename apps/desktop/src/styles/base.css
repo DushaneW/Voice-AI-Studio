@@ -1,0 +1,119 @@
+/* Base: document, typography, scrollbars, density. */
+
+:root {
+  --control-height: 34px;
+  --control-pad-x: 12px;
+  --panel-pad: var(--space-5);
+  --row-pad: 14px;
+  font-feature-settings: "cv11", "ss01", "tnum";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:root[data-density="compact"] {
+  --control-height: 28px;
+  --control-pad-x: 10px;
+  --panel-pad: var(--space-4);
+  --row-pad: 9px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--foreground);
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--accent-glow);
+  color: var(--foreground);
+}
+
+h1 {
+  font-size: var(--text-3xl);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: var(--space-2) 0 var(--space-2);
+}
+h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+p,
+small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+code,
+kbd,
+.hash,
+.job-details {
+  font-family: var(--font-mono);
+}
+kbd {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Thin, theme-aware scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--border-strong);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Section headings inside a workspace sit directly under the page h1 and look
+   like small titles; the shell and dialogs keep their own heading styles. */
+.workspace h2 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}

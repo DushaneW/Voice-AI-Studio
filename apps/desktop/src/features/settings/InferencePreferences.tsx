@@ -40,7 +40,7 @@ export function InferencePreferences({
   }, [refresh]);
   return (
     <section aria-label={t("inferenceDefaults")}>
-      <h3>{t("inferenceDefaults")}</h3>
+      <h2>{t("inferenceDefaults")}</h2>
       <p>{t("inferenceDefaultsHint")}</p>
       {failed && (
         <p role="alert">

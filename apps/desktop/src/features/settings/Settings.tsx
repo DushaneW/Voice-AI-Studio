@@ -2,7 +2,8 @@ import { AudioPreferences } from "./AudioPreferences";
 import { InferencePreferences } from "./InferencePreferences";
 import { SafetyCenter } from "./SafetyCenter";
 import { Storage } from "./Storage";
-import type { Settings as Data } from "../../types/domain";
+import type { Density, Settings as Data, Theme } from "../../types/domain";
+import { ACCENTS } from "../../app/appearance";
 import type { Key } from "../../app/i18n";
 export function Settings({
   value,
@@ -32,15 +33,50 @@ export function Settings({
         <select
           value={value.theme ?? "dark"}
           onChange={(e) =>
-            onChange({
-              ...value,
-              theme: e.target.value as "dark" | "light" | "system",
-            })
+            onChange({ ...value, theme: e.target.value as Theme })
           }
         >
           <option value="dark">{t("darkTheme")}</option>
           <option value="light">{t("lightTheme")}</option>
+          <option value="contrast">{t("contrastTheme")}</option>
           <option value="system">{t("systemTheme")}</option>
+        </select>
+      </label>
+      <div className="preference-row">
+        <span id="accent-label">{t("accentColor")}</span>
+        <div
+          className="swatches"
+          role="radiogroup"
+          aria-labelledby="accent-label"
+        >
+          {ACCENTS.map((accent) => {
+            const label = t(`accent_${accent}` as Key);
+            const checked = (value.accent ?? "mint") === accent;
+            return (
+              <button
+                key={accent}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                aria-label={label}
+                title={label}
+                className={"swatch swatch-" + accent}
+                onClick={() => onChange({ ...value, accent })}
+              />
+            );
+          })}
+        </div>
+      </div>
+      <label>
+        {t("density")}
+        <select
+          value={value.density ?? "comfortable"}
+          onChange={(e) =>
+            onChange({ ...value, density: e.target.value as Density })
+          }
+        >
+          <option value="comfortable">{t("densityComfortable")}</option>
+          <option value="compact">{t("densityCompact")}</option>
         </select>
       </label>
       <label>
@@ -65,7 +101,7 @@ export function Settings({
       <SafetyCenter t={t} />
       <AudioPreferences value={value} onChange={onChange} t={t} />
       <InferencePreferences value={value} onChange={onChange} t={t} />
-      <h3>{t("privacyLocal")}</h3>
+      <h2>{t("privacyLocal")}</h2>
       <p>{t("privacyLocalDetail")}</p>
       <label>
         {t("autosaveInterval")}
@@ -86,7 +122,7 @@ export function Settings({
           ))}
         </select>
       </label>
-      <h3>{t("recoveryStorage")}</h3>
+      <h2>{t("recoveryStorage")}</h2>
       <p>{t("recoveryStorageDetail")}</p>
       <label>
         <input
@@ -119,17 +155,17 @@ export function Settings({
       </label>
       <p>{t("cachePolicyHint")}</p>
       <Storage t={t} />
-      <h3>{t("shortcuts")}</h3>
+      <h2>{t("shortcuts")}</h2>
       <p>
-        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + K —{" "}
+        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + K -{" "}
         {t("palette")}
       </p>
       <p>
-        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + N —{" "}
+        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + N -{" "}
         {t("newProject")}
       </p>
       <p>
-        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + O —{" "}
+        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + O -{" "}
         {t("projects")}
       </p>
     </section>

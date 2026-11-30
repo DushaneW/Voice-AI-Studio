@@ -1,10 +1,20 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 export const native = isTauri();
+/**
+ * Browser-only preview backed by in-memory sample data (VITE_NEXUS_DEMO=1).
+ * Reading `import.meta.env` directly lets Vite drop the demo chunk from
+ * release builds.
+ */
+export const demo = import.meta.env.VITE_NEXUS_DEMO === "1" && !native;
 export async function request<T>(
   method: string,
   path: string,
   body?: unknown,
 ): Promise<T> {
+  if (demo) {
+    const { demoRequest } = await import("./demo");
+    return demoRequest<T>(method, path, body);
+  }
   if (!native) throw new Error("desktop_required");
   return invoke<T>("runtime_request", { method, path, body: body ?? null });
 }
@@ -18,6 +28,23 @@ export async function audioUrl(assetId: string): Promise<string> {
 }
 export async function exportAudio(assetId: string): Promise<boolean> {
   return invoke<boolean>("export_audio", { assetId });
+}
+/** Saves a finished encode job through the native save dialog. */
+export async function saveExport(
+  jobId: string,
+  fileName: string,
+): Promise<boolean> {
+  if (demo) return true;
+  return invoke<boolean>("save_export", { jobId, fileName });
+}
+/** Saves several finished encode jobs into one picked folder. */
+export async function saveExports(
+  exports: { jobId: string; fileName: string }[],
+): Promise<number> {
+  if (demo) return exports.length;
+  return invoke<number>("save_exports", {
+    exports: exports.map((item) => [item.jobId, item.fileName]),
+  });
 }
 export async function exportDiagnostics(): Promise<boolean> {
   return invoke<boolean>("export_diagnostics");

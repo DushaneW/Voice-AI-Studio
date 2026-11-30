@@ -17,11 +17,16 @@ import { Timeline } from "../features/timeline/Timeline";
 import { Models } from "../features/models/Models";
 import { Speech } from "../features/speech/Speech";
 import { Transcription } from "../features/speech/Transcription";
-import { AudioLines, Plus, Search } from "lucide-react";
+import { AudioLines, Contrast, Moon, Plus, Search, Sun, X } from "lucide-react";
+import { nextTheme } from "./appearance";
 import { Sidebar } from "../components/shell/Sidebar";
 import { Inspector } from "../components/shell/Inspector";
 import { CommandPalette } from "../components/shell/CommandPalette";
 import { Modal } from "../components/dialogs/Modal";
+import { ErrorBoundary } from "../components/shell/ErrorBoundary";
+import { Dashboard } from "../features/home/Dashboard";
+import { ExportDialog } from "../features/media/ExportDialog";
+import { ShortcutsDialog } from "../components/shell/ShortcutsDialog";
 import { Projects } from "../features/projects/Projects";
 import { Media } from "../features/media/Media";
 import { Jobs } from "../features/jobs/Jobs";
@@ -48,6 +53,7 @@ export default function App() {
 }
 function AppContent() {
   const [metadataId, setMetadataId] = useState<string | null>(null);
+  const [exportIds, setExportIds] = useState<string[] | null>(null);
   const {
     closeProject,
     jobTarget,
@@ -69,6 +75,8 @@ function AppContent() {
     asset,
     palette,
     setPalette,
+    shortcutsOpen,
+    setShortcutsOpen,
     dialog,
     setDialog,
     setTarget,
@@ -93,6 +101,9 @@ function AppContent() {
   return (
     <AutosaveInterval.Provider value={prefs.autosave_seconds ?? 0}>
       <div className="application">
+        <a className="skip-link" href="#main-content">
+          {t("skipToContent")}
+        </a>
         {metadataId && (
           <ProjectMetadata
             key={metadataId}
@@ -115,6 +126,22 @@ function AppContent() {
           <button disabled={!ready} onClick={() => setSearchOpen(true)}>
             {t("globalSearch")}
           </button>
+          <button
+            className="icon-button"
+            aria-label={t("switchTheme")}
+            title={t("switchTheme")}
+            onClick={() =>
+              changePrefs({ ...prefs, theme: nextTheme(prefs.theme) })
+            }
+          >
+            {prefs.theme === "light" ? (
+              <Sun size={16} />
+            ) : prefs.theme === "contrast" ? (
+              <Contrast size={16} />
+            ) : (
+              <Moon size={16} />
+            )}
+          </button>
           <button onClick={() => setPalette(true)}>
             <Search size={14} />
             {t("palette")}
@@ -134,7 +161,7 @@ function AppContent() {
             setPage={navigate}
             t={t}
           />
-          <main>
+          <main id="main-content" tabIndex={-1}>
             <div className="breadcrumb">
               {t("workspace")} / {t(page)}
               <button onClick={() => setDialog("about")}>{t("about")}</button>
@@ -152,331 +179,375 @@ function AppContent() {
                 </div>
               ))}
             <div className="workspace">
-              <header className="page-heading">
-                <div>
-                  <span className="eyebrow">
-                    {project?.name ?? "NEXUS WORKSTATION"}
-                  </span>
-                  <h1>{page === "home" ? t("welcome") : t(page)}</h1>
-                  <p>
-                    {page === "home"
-                      ? t("homeDescription")
-                      : page === "media"
-                        ? t("mediaDescription")
-                        : page === "jobs"
-                          ? t("jobsDescription")
-                          : page === "settings"
-                            ? t("settingsDescription")
-                            : page === "diagnostics"
-                              ? t("diagnosticsDescription")
-                              : t("emptyProjectsDetail")}
-                  </p>
-                </div>
-                {["home", "projects"].includes(page) && (
-                  <button
-                    className="primary"
-                    disabled={!ready || busy}
-                    onClick={newProject}
-                  >
-                    <Plus size={16} />
-                    {t("newProject")}
-                  </button>
-                )}
-                {(page === "projects" || page === "media") && (
-                  <Trash
-                    t={t}
-                    onChanged={refresh}
-                    onError={(error) =>
-                      setNotice(errorMessage(error, prefs.language))
-                    }
-                  />
-                )}
-                {page === "media" && (
-                  <button
-                    className="primary"
-                    disabled={!ready || !project || busy}
-                    onClick={() =>
-                      void operation(() => importAudio(projectId), "imported")
-                    }
-                  >
-                    {t("importAudio")}
-                  </button>
-                )}
-              </header>
-              {page === "home" && (
-                <div className="session-note">
-                  <AudioLines size={24} />
-                  <div>
-                    <strong>{t("activeProject")}</strong>
-                    <p>{project?.name ?? t("noProject")}</p>
-                  </div>
-                  <button onClick={() => navigate("projects")}>
-                    {t("openProject")}
-                  </button>
-                </div>
-              )}
-              {page === "projects" && (
-                <div className="toolbar">
-                  <button
-                    disabled={!ready || busy}
-                    onClick={() => void operation(restoreProject, "saved")}
-                  >
-                    {t("restoreProject")}
-                  </button>
-                  <button
-                    disabled={!ready || !project || busy}
-                    onClick={() =>
-                      void operation(() => backupProject(projectId), "exported")
-                    }
-                  >
-                    {t("backupProject")}
-                  </button>
-                </div>
-              )}
-              {(page === "home" || page === "projects") && (
-                <Projects
-                  items={projects}
-                  recentIds={prefs.recent_project_ids}
-                  onMetadata={(p) => setMetadataId(p.id)}
-                  onRepair={(p) =>
-                    void operation(async () => {
-                      await request("POST", `/v1/projects/${p.id}/repair-plan`);
-                      navigate("jobs");
-                    })
-                  }
-                  onOpen={open}
-                  busy={busy}
-                  onValidate={(p) =>
-                    void operation(async () => {
-                      await request("POST", `/v1/projects/${p.id}/validate`);
-                      navigate("jobs");
-                    })
-                  }
-                  onDuplicate={(p) =>
-                    void operation(async () => {
-                      const key = "nexus-copy-request:" + p.id;
-                      let requestId = localStorage.getItem(key);
-                      if (!requestId) {
-                        requestId = crypto.randomUUID();
-                        localStorage.setItem(key, requestId);
-                      }
-                      await request("POST", `/v1/projects/${p.id}/duplicate`, {
-                        request_id: requestId,
-                        name: (p.name + " — " + t("copy")).slice(0, 120),
-                      });
-                      localStorage.removeItem(key);
-                      navigate("jobs");
-                    })
-                  }
-                  onEdit={(p) => {
-                    setTarget(p);
-                    setName(p.name);
-                    setDialog("rename");
-                  }}
-                  onDelete={(p) => {
-                    setTarget(p);
-                    setDialog("delete");
-                  }}
-                  onFavorite={(p) =>
-                    void operation(() =>
-                      request("PATCH", "/v1/projects/" + p.id, {
-                        name: p.name,
-                        favorite: !p.favorite,
-                      }),
-                    )
-                  }
-                  t={t}
-                />
-              )}
-              {(page === "projects" || page === "media") && (
-                <Trash
-                  t={t}
-                  onChanged={refresh}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                />
-              )}
-              {page === "media" && projectId && (
-                <Recorder
-                  defaults={prefs}
-                  key={projectId}
-                  projectId={projectId}
-                  t={t}
-                  saved={() => void refresh()}
-                />
-              )}
-              {page === "media" && (
-                <Media
-                  assets={assets.filter((a) => a.project_id === projectId)}
-                  selected={asset}
-                  onSelect={setAssetId}
-                  jobs={jobs}
-                  onAnalyze={() =>
-                    asset &&
-                    void operation(
-                      () => request("POST", "/v1/jobs", { asset_id: asset.id }),
-                      "analysisQueued",
-                    )
-                  }
-                  onTrash={() =>
-                    asset &&
-                    void operation(
-                      () => request("DELETE", "/v1/assets/" + asset.id),
-                      "movedToTrash",
-                    )
-                  }
-                  onExport={() =>
-                    asset &&
-                    void operation(() => exportAudio(asset.id), "exported")
-                  }
-                  t={t}
-                />
-              )}
-              {page === "jobs" && (
-                <Jobs
-                  targetId={jobTarget}
-                  onChanged={refresh}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                  jobs={jobs}
-                  assets={assets}
-                  onOpenProject={(id) => {
-                    const p = projects.find((p) => p.id === id);
-                    if (p) open(p);
-                  }}
-                  onOpenAsset={(id) => {
-                    const a = assets.find((a) => a.id === id);
-                    const p = projects.find((p) => p.id === a?.project_id);
-                    if (p) {
-                      openSearchResult("assets", {
-                        id,
-                        asset_id: id,
-                        project_id: p.id,
-                        label: a?.name ?? "",
-                      });
-                    }
-                  }}
-                  onAction={(id, action) =>
-                    void operation(() =>
-                      request("POST", "/v1/jobs/" + id + "/" + action),
-                    )
-                  }
-                  t={t}
-                />
-              )}
-              {(page === "audiobook" || page === "dubbing") && (
-                <Production
-                  key={page + projectId}
-                  mode={page}
-                  projectId={projectId}
-                  t={t}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                  onQueued={() => navigate("jobs")}
-                />
-              )}
-              {page === "workflows" && (
-                <Workflows
-                  key={projectId}
-                  projectId={projectId}
-                  assets={assets.filter(
-                    (asset) => asset.project_id === projectId,
+              <ErrorBoundary
+                resetKey={page + projectId}
+                title={t("screenFailed")}
+                detail={t("screenFailedDetail")}
+                retryLabel={t("tryAgain")}
+              >
+                <div className="page" key={page}>
+                  <header className="page-heading">
+                    <div>
+                      <span className="eyebrow">
+                        {project?.name ?? "NEXUS WORKSTATION"}
+                      </span>
+                      <h1>{page === "home" ? t("welcome") : t(page)}</h1>
+                      <p>
+                        {page === "home"
+                          ? t("homeDescription")
+                          : page === "media"
+                            ? t("mediaDescription")
+                            : page === "jobs"
+                              ? t("jobsDescription")
+                              : page === "settings"
+                                ? t("settingsDescription")
+                                : page === "diagnostics"
+                                  ? t("diagnosticsDescription")
+                                  : t("emptyProjectsDetail")}
+                      </p>
+                    </div>
+                    {["home", "projects"].includes(page) && (
+                      <button
+                        className="primary"
+                        disabled={!ready || busy}
+                        onClick={newProject}
+                      >
+                        <Plus size={16} />
+                        {t("newProject")}
+                      </button>
+                    )}
+                    {page === "media" && (
+                      <button
+                        className="primary"
+                        disabled={!ready || !project || busy}
+                        onClick={() =>
+                          void operation(
+                            () => importAudio(projectId),
+                            "imported",
+                          )
+                        }
+                      >
+                        {t("importAudio")}
+                      </button>
+                    )}
+                  </header>
+                  {page === "home" && (
+                    <Dashboard
+                      projects={projects}
+                      assets={assets}
+                      jobs={jobs}
+                      report={report}
+                      ready={ready}
+                      locale={prefs.language}
+                      t={t}
+                      onNavigate={navigate}
+                      onNewProject={newProject}
+                      onOpenJob={openJob}
+                    />
                   )}
-                  t={t}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                />
-              )}
-              {page === "timeline" && (
-                <Timeline
-                  defaults={prefs}
-                  key={projectId}
-                  projectId={projectId}
-                  assets={assets.filter((a) => a.project_id === projectId)}
-                  t={t}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                  onQueued={() => {
-                    setNotice(t("analysisQueued"));
-                    navigate("jobs");
-                  }}
-                />
-              )}
-              {page === "models" && (
-                <Models
-                  onOpenJob={openJob}
-                  t={t}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                />
-              )}
-              {page === "voices" && (
-                <VoiceLibrary key={projectId} projectId={projectId} t={t} />
-              )}
-              {page === "tts" && (
-                <Speech
-                  defaults={prefs}
-                  key={page + projectId}
-                  projectId={projectId}
-                  t={t}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                  onQueued={() => {
-                    setNotice(t("analysisQueued"));
-                    navigate("jobs");
-                  }}
-                />
-              )}
-              {page === "transcription" && (
-                <Transcription
-                  defaults={prefs}
-                  key={
-                    projectId +
-                    (searchTarget?.id ?? "") +
-                    (searchTarget?.segment ?? "")
-                  }
-                  initialAssetId={searchTarget?.asset_id}
-                  initialTranscriptId={searchTarget?.id}
-                  initialSegment={searchTarget?.segment}
-                  assets={assets.filter((a) => a.project_id === projectId)}
-                  t={t}
-                  onError={(error) =>
-                    setNotice(errorMessage(error, prefs.language))
-                  }
-                  onQueued={() => {
-                    setNotice(t("analysisQueued"));
-                    void refresh();
-                  }}
-                />
-              )}
-              {page === "settings" && (
-                <Settings value={prefs} onChange={changePrefs} t={t} />
-              )}
-              {page === "diagnostics" && (
-                <>
-                  <div className="toolbar">
-                    <button onClick={() => void refresh()}>
-                      {t("runDiagnostics")}
-                    </button>
-                    <button
-                      disabled={!ready}
-                      onClick={() =>
-                        void operation(exportDiagnostics, "exported")
+                  {page === "home" && (
+                    <div className="session-note">
+                      <AudioLines size={24} />
+                      <div>
+                        <strong>{t("activeProject")}</strong>
+                        <p>{project?.name ?? t("noProject")}</p>
+                      </div>
+                      <button onClick={() => navigate("projects")}>
+                        {t("openProject")}
+                      </button>
+                    </div>
+                  )}
+                  {page === "projects" && (
+                    <div className="toolbar">
+                      <button
+                        disabled={!ready || busy}
+                        onClick={() => void operation(restoreProject, "saved")}
+                      >
+                        {t("restoreProject")}
+                      </button>
+                      <button
+                        disabled={!ready || !project || busy}
+                        onClick={() =>
+                          void operation(
+                            () => backupProject(projectId),
+                            "exported",
+                          )
+                        }
+                      >
+                        {t("backupProject")}
+                      </button>
+                    </div>
+                  )}
+                  {(page === "home" || page === "projects") && (
+                    <Projects
+                      items={projects}
+                      recentIds={prefs.recent_project_ids}
+                      onMetadata={(p) => setMetadataId(p.id)}
+                      onRepair={(p) =>
+                        void operation(async () => {
+                          await request(
+                            "POST",
+                            `/v1/projects/${p.id}/repair-plan`,
+                          );
+                          navigate("jobs");
+                        })
                       }
-                    >
-                      {t("exportReport")}
-                    </button>
-                  </div>
-                  <Diagnostics data={report} t={t} />
-                </>
-              )}
+                      onOpen={open}
+                      busy={busy}
+                      onValidate={(p) =>
+                        void operation(async () => {
+                          await request(
+                            "POST",
+                            `/v1/projects/${p.id}/validate`,
+                          );
+                          navigate("jobs");
+                        })
+                      }
+                      onDuplicate={(p) =>
+                        void operation(async () => {
+                          const key = "nexus-copy-request:" + p.id;
+                          let requestId = localStorage.getItem(key);
+                          if (!requestId) {
+                            requestId = crypto.randomUUID();
+                            localStorage.setItem(key, requestId);
+                          }
+                          await request(
+                            "POST",
+                            `/v1/projects/${p.id}/duplicate`,
+                            {
+                              request_id: requestId,
+                              name: (p.name + " - " + t("copy")).slice(0, 120),
+                            },
+                          );
+                          localStorage.removeItem(key);
+                          navigate("jobs");
+                        })
+                      }
+                      onEdit={(p) => {
+                        setTarget(p);
+                        setName(p.name);
+                        setDialog("rename");
+                      }}
+                      onDelete={(p) => {
+                        setTarget(p);
+                        setDialog("delete");
+                      }}
+                      onFavorite={(p) =>
+                        void operation(() =>
+                          request("PATCH", "/v1/projects/" + p.id, {
+                            name: p.name,
+                            favorite: !p.favorite,
+                          }),
+                        )
+                      }
+                      t={t}
+                    />
+                  )}
+                  {(page === "projects" || page === "media") && (
+                    <Trash
+                      t={t}
+                      onChanged={refresh}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                    />
+                  )}
+                  {page === "media" && projectId && (
+                    <Recorder
+                      defaults={prefs}
+                      key={projectId}
+                      projectId={projectId}
+                      t={t}
+                      saved={() => void refresh()}
+                    />
+                  )}
+                  {page === "media" && (
+                    <Media
+                      assets={assets.filter((a) => a.project_id === projectId)}
+                      selected={asset}
+                      onSelect={setAssetId}
+                      jobs={jobs}
+                      onAnalyze={() =>
+                        asset &&
+                        void operation(
+                          () =>
+                            request("POST", "/v1/jobs", { asset_id: asset.id }),
+                          "analysisQueued",
+                        )
+                      }
+                      onTighten={(options) =>
+                        asset &&
+                        void operation(
+                          () =>
+                            request(
+                              "POST",
+                              `/v1/assets/${asset.id}/tighten`,
+                              options,
+                            ),
+                          "analysisQueued",
+                        )
+                      }
+                      onExportAs={() => asset && setExportIds([asset.id])}
+                      onTrash={() =>
+                        asset &&
+                        void operation(
+                          () => request("DELETE", "/v1/assets/" + asset.id),
+                          "movedToTrash",
+                        )
+                      }
+                      onExport={() =>
+                        asset &&
+                        void operation(() => exportAudio(asset.id), "exported")
+                      }
+                      t={t}
+                    />
+                  )}
+                  {page === "jobs" && (
+                    <Jobs
+                      targetId={jobTarget}
+                      onChanged={refresh}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                      jobs={jobs}
+                      assets={assets}
+                      onOpenProject={(id) => {
+                        const p = projects.find((p) => p.id === id);
+                        if (p) open(p);
+                      }}
+                      onOpenAsset={(id) => {
+                        const a = assets.find((a) => a.id === id);
+                        const p = projects.find((p) => p.id === a?.project_id);
+                        if (p) {
+                          openSearchResult("assets", {
+                            id,
+                            asset_id: id,
+                            project_id: p.id,
+                            label: a?.name ?? "",
+                          });
+                        }
+                      }}
+                      onAction={(id, action) =>
+                        void operation(() =>
+                          request("POST", "/v1/jobs/" + id + "/" + action),
+                        )
+                      }
+                      t={t}
+                    />
+                  )}
+                  {(page === "audiobook" || page === "dubbing") && (
+                    <Production
+                      key={page + projectId}
+                      mode={page}
+                      projectId={projectId}
+                      t={t}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                      onQueued={() => navigate("jobs")}
+                    />
+                  )}
+                  {page === "workflows" && (
+                    <Workflows
+                      key={projectId}
+                      projectId={projectId}
+                      assets={assets.filter(
+                        (asset) => asset.project_id === projectId,
+                      )}
+                      t={t}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                    />
+                  )}
+                  {page === "timeline" && (
+                    <Timeline
+                      defaults={prefs}
+                      key={projectId}
+                      projectId={projectId}
+                      assets={assets.filter((a) => a.project_id === projectId)}
+                      t={t}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                      onQueued={() => {
+                        setNotice(t("analysisQueued"));
+                        navigate("jobs");
+                      }}
+                    />
+                  )}
+                  {page === "models" && (
+                    <Models
+                      onOpenJob={openJob}
+                      t={t}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                    />
+                  )}
+                  {page === "voices" && (
+                    <VoiceLibrary key={projectId} projectId={projectId} t={t} />
+                  )}
+                  {page === "tts" && (
+                    <Speech
+                      defaults={prefs}
+                      key={page + projectId}
+                      projectId={projectId}
+                      t={t}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                      onQueued={() => {
+                        setNotice(t("analysisQueued"));
+                        navigate("jobs");
+                      }}
+                    />
+                  )}
+                  {page === "transcription" && (
+                    <Transcription
+                      defaults={prefs}
+                      key={
+                        projectId +
+                        (searchTarget?.id ?? "") +
+                        (searchTarget?.segment ?? "")
+                      }
+                      initialAssetId={searchTarget?.asset_id}
+                      initialTranscriptId={searchTarget?.id}
+                      initialSegment={searchTarget?.segment}
+                      assets={assets.filter((a) => a.project_id === projectId)}
+                      t={t}
+                      onError={(error) =>
+                        setNotice(errorMessage(error, prefs.language))
+                      }
+                      onQueued={() => {
+                        setNotice(t("analysisQueued"));
+                        void refresh();
+                      }}
+                    />
+                  )}
+                  {page === "settings" && (
+                    <Settings value={prefs} onChange={changePrefs} t={t} />
+                  )}
+                  {page === "diagnostics" && (
+                    <>
+                      <div className="toolbar">
+                        <button onClick={() => void refresh()}>
+                          {t("runDiagnostics")}
+                        </button>
+                        <button
+                          disabled={!ready}
+                          onClick={() =>
+                            void operation(exportDiagnostics, "exported")
+                          }
+                        >
+                          {t("exportReport")}
+                        </button>
+                      </div>
+                      <Diagnostics data={report} t={t} />
+                    </>
+                  )}
+                </div>
+              </ErrorBoundary>
             </div>
           </main>
           {prefs.inspector && (
@@ -492,9 +563,9 @@ function AppContent() {
             {ready
               ? jobs.filter((j) => ["queued", "running"].includes(j.state))
                   .length
-              : "—"}
+              : "-"}
           </span>
-          <span>CPU {report?.cpu_logical ?? "—"} · GPU —</span>
+          <span>CPU {report?.cpu_logical ?? "-"} · GPU -</span>
           <span className="footer-end">
             {t("localOnly")} · {VERSION}
           </span>
@@ -503,7 +574,7 @@ function AppContent() {
           <div className="toast" role="status">
             {notice}
             <button aria-label={t("dismiss")} onClick={() => setNotice("")}>
-              ×
+              <X size={14} />
             </button>
           </div>
         )}
@@ -512,6 +583,24 @@ function AppContent() {
             t={t}
             onClose={() => setSearchOpen(false)}
             onOpen={openSearchResult}
+          />
+        )}
+        {exportIds && (
+          <ExportDialog
+            assets={assets.filter((a) => a.project_id === projectId)}
+            initial={exportIds}
+            locale={prefs.language}
+            t={t}
+            onClose={() => setExportIds(null)}
+            onError={(error) => setNotice(errorMessage(error, prefs.language))}
+            onSaved={() => setNotice(t("exportsSaved"))}
+          />
+        )}
+        {shortcutsOpen && (
+          <ShortcutsDialog
+            commands={commands}
+            t={t}
+            onClose={() => setShortcutsOpen(false)}
           />
         )}
         {palette && (

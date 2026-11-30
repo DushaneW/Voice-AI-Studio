@@ -77,6 +77,8 @@ it("saves the edited document before queuing render and navigating", async () =>
         clips: [{ ...clip, offset: 2 }],
         sample_rate: 48000,
         channels: 2,
+        markers: [],
+        loudness_target: null,
         tracks: [
           {
             id: "main",
@@ -182,4 +184,39 @@ it("blocks restoring history while local edits are unsaved", async () => {
       .getByRole("button", { name: "Saved revisions" })
       .hasAttribute("disabled"),
   ).toBe(true);
+});
+it("adds markers with M, jumps between them and splits with S", async () => {
+  vi.mocked(request).mockImplementation(async (method) =>
+    method === "GET"
+      ? {
+          revision: 1,
+          content: {
+            clips: [{ ...clip, trim_end: 4 }],
+            markers: [{ id: "x", time: 3, label: "Chorus" }],
+          },
+        }
+      : { revision: 2 },
+  );
+  mount();
+  await waitFor(() =>
+    expect(screen.getAllByRole("spinbutton")).toHaveLength(6),
+  );
+  fireEvent.keyDown(window, { key: "]" });
+  await waitFor(() =>
+    expect(
+      screen
+        .getByRole("slider", { name: translator("en")("editCursor") })
+        .getAttribute("aria-valuenow"),
+    ).toBe("3"),
+  );
+  fireEvent.keyDown(window, { key: "[" });
+  fireEvent.keyDown(window, { key: "m" });
+  expect(screen.getAllByRole("textbox", { name: "Marker label" })).toHaveLength(
+    2,
+  );
+  fireEvent.click(
+    screen.getAllByRole("button", { name: /0:00\.00-0:04\.00/ })[0],
+  );
+  fireEvent.keyDown(window, { key: "s" });
+  expect(screen.getAllByRole("spinbutton")).toHaveLength(12);
 });

@@ -8,33 +8,33 @@ export function Diagnostics({
   t: (k: Key) => string;
 }) {
   const gib = (n: number | null | undefined) =>
-    n == null ? "—" : (n / 1073741824).toFixed(2) + " GiB";
+    n == null ? "-" : (n / 1073741824).toFixed(2) + " GiB";
   const rows: [Key, string][] = [
     ["runtime", data ? t("ready") : t("unavailable")],
-    ["platform", data?.os ?? "—"],
-    ["python", data?.python ?? "—"],
-    ["cpu", String(data?.cpu_logical ?? "—")],
-    ["cpuModel", data?.host?.cpu_model ?? "—"],
-    ["cpuPhysical", String(data?.host?.cpu_physical ?? "—")],
-    ["architecture", data?.host?.architecture ?? "—"],
+    ["platform", data?.os ?? "-"],
+    ["python", data?.python ?? "-"],
+    ["cpu", String(data?.cpu_logical ?? "-")],
+    ["cpuModel", data?.host?.cpu_model ?? "-"],
+    ["cpuPhysical", String(data?.host?.cpu_physical ?? "-")],
+    ["architecture", data?.host?.architecture ?? "-"],
     ["ramTotal", gib(data?.host?.ram_total)],
     ["ramAvailable", gib(data?.host?.ram_available)],
     ["processMemory", gib(data?.host?.process_rss)],
     [
       "freeStorage",
-      data ? (data.storage_free / 1073741824).toFixed(1) + " GiB" : "—",
+      data ? (data.storage_free / 1073741824).toFixed(1) + " GiB" : "-",
     ],
     [
       "ffmpeg",
-      data ? t(data.ffmpeg_available ? "available" : "notDetected") : "—",
+      data ? t(data.ffmpeg_available ? "available" : "notDetected") : "-",
     ],
     [
       "gpu",
       data
         ? t(data.gpu.state === "available" ? "available" : "unavailable")
-        : "—",
+        : "-",
     ],
-    ["schema", String(data?.database_schema ?? "—")],
+    ["schema", String(data?.database_schema ?? "-")],
   ];
   return (
     <div className="diagnostic-grid">

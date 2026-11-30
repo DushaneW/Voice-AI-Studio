@@ -48,6 +48,8 @@ export function Transcription({
   const [models, setModels] = useState<Model[]>([]);
   const [modelId, setModelId] = useState(defaults?.transcription_model ?? "");
   const [device, setDevice] = useState(defaults?.transcription_device ?? "cpu");
+  const [translate, setTranslate] = useState(false);
+  const [skipSilence, setSkipSilence] = useState(false);
   const [cuda, setCuda] = useState(false);
   const [query, setQuery] = useState("");
   const [replacement, setReplacement] = useState("");
@@ -154,6 +156,9 @@ export function Transcription({
         language: language || null,
         model_id: chosen?.id,
         device,
+        // Only non-default options are sent, so older runtimes keep working.
+        ...(translate ? { task: "translate" } : {}),
+        ...(skipSilence ? { skip_silence: true } : {}),
       });
       onQueued();
     } catch (e) {
@@ -276,6 +281,22 @@ export function Transcription({
             </option>
           </select>
         </label>
+        <label title={t("translateHint")}>
+          <input
+            type="checkbox"
+            checked={translate}
+            onChange={(e) => setTranslate(e.target.checked)}
+          />
+          {t("translateToEnglish")}
+        </label>
+        <label title={t("skipSilenceHint")}>
+          <input
+            type="checkbox"
+            checked={skipSilence}
+            onChange={(e) => setSkipSilence(e.target.checked)}
+          />
+          {t("skipSilence")}
+        </label>
         <button
           className="primary"
           disabled={
@@ -382,9 +403,9 @@ export function Transcription({
       {selected ? (
         <>
           <div className="toolbar">
-            <h3>
+            <h2>
               {t("transcript")} · {selected.language}
-            </h3>
+            </h2>
             <TranscriptRecovery
               key={selected.id}
               id={selected.id}

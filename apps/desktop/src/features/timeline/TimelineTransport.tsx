@@ -4,6 +4,12 @@ import type { Asset, Settings } from "../../types/domain";
 import type { Key } from "../../app/i18n";
 import { isEditing } from "../../app/commands/registry";
 import type { EditableClip } from "./edit";
+import {
+  LevelMeter,
+  METER_FLOOR,
+  framePeak,
+  peakToDb,
+} from "../../components/audio/LevelMeter";
 interface Track {
   id: string;
   volume: number;
@@ -51,6 +57,43 @@ export function TimelineTransport({
       );
   }, [volume, muted]);
   const [playing, setPlaying] = useState(false);
+  const [meter, setMeter] = useState({
+    levels: [METER_FLOOR, METER_FLOOR],
+    holds: [METER_FLOOR, METER_FLOOR],
+    clipped: false,
+  });
+  const meterState = useRef({ holds: [] as number[], held: 0, painted: 0 });
+  function resetMeter(channels: number) {
+    meterState.current = {
+      holds: Array(channels).fill(METER_FLOOR),
+      held: performance.now(),
+      painted: 0,
+    };
+    setMeter({
+      levels: Array(channels).fill(METER_FLOOR),
+      holds: Array(channels).fill(METER_FLOOR),
+      clipped: false,
+    });
+  }
+  function updateMeter(peaks: number[]) {
+    const now = performance.now();
+    const state = meterState.current;
+    const levels = peaks.map(peakToDb);
+    // Peak hold decays after 1.5 s; repaint at ~20 fps to keep React idle.
+    const expired = now - state.held > 1500;
+    state.holds = levels.map((level, index) =>
+      expired ? level : Math.max(level, state.holds[index] ?? METER_FLOOR),
+    );
+    if (expired) state.held = now;
+    if (now - state.painted < 50) return;
+    state.painted = now;
+    const holds = [...state.holds];
+    setMeter((previous) => ({
+      levels,
+      holds,
+      clipped: previous.clipped || peaks.some((peak) => peak >= 1),
+    }));
+  }
   const [loading, setLoading] = useState(false);
   const current = useRef<AudioContext | null>(null);
   const generation = useRef(0);
@@ -162,6 +205,20 @@ export function TimelineTransport({
       output.gain.value = monitorLevel.current;
       output.connect(context.destination);
       master.current = output;
+      // Pre-fader mix bus: the meter shows the mix, not the monitor volume.
+      const bus = context.createGain();
+      bus.connect(output);
+      const meterChannels = document.channels === 1 ? 1 : 2;
+      const splitter = context.createChannelSplitter(meterChannels);
+      bus.connect(splitter);
+      const analysers = Array.from({ length: meterChannels }, (_, index) => {
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        splitter.connect(analyser, index);
+        return analyser;
+      });
+      const frameData = new Float32Array(2048);
+      resetMeter(meterChannels);
       const base = context.currentTime + 0.05;
       for (const clip of audible) {
         const duration = clip.trim_end - clip.trim_start;
@@ -202,7 +259,7 @@ export function TimelineTransport({
           const mono = context.createGain();
           mono.channelCount = 1;
           mono.channelCountMode = "explicit";
-          fadeOut.connect(mono).connect(output);
+          fadeOut.connect(mono).connect(bus);
         } else {
           fadeOut.channelCount = 2;
           fadeOut.channelCountMode = "explicit";
@@ -217,7 +274,7 @@ export function TimelineTransport({
           split.connect(right, 1);
           left.connect(merge, 0, 0);
           right.connect(merge, 0, 1);
-          merge.connect(output);
+          merge.connect(bus);
         }
         source.start(at, clip.trim_start + local, duration - local);
       }
@@ -231,6 +288,11 @@ export function TimelineTransport({
           end,
           start + Math.max(0, context.currentTime - base),
         );
+        const peaks = analysers.map((analyser) => {
+          analyser.getFloatTimeDomainData(frameData);
+          return framePeak(frameData);
+        });
+        updateMeter(peaks);
         if (cursor - lastUpdate >= 0.1 || cursor >= end) {
           onPosition(cursor);
           lastUpdate = cursor;
@@ -309,6 +371,12 @@ export function TimelineTransport({
         />
         {t("monitorMute")}
       </label>
+      <LevelMeter
+        label={t("outputLevel")}
+        levels={playing ? meter.levels : meter.levels.map(() => METER_FLOOR)}
+        holds={meter.holds}
+        clipped={meter.clipped}
+      />
       <span role="status">
         {loading ? t("preparingPlayback") : `${position.toFixed(2)} s`}
       </span>

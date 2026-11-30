@@ -21,14 +21,15 @@ afterEach(cleanup);
 describe("Disconnected desktop shell", () => {
   it("disables writes and shows no invented hardware readings", async () => {
     render(<App />);
+    // Header button and the dashboard quick action must both be disabled.
     await waitFor(() =>
       expect(
         screen
-          .getByRole("button", { name: "New project" })
-          .hasAttribute("disabled"),
-      ).toBe(true),
+          .getAllByRole("button", { name: "New project" })
+          .map((button) => button.hasAttribute("disabled")),
+      ).toEqual([true, true]),
     );
-    expect(screen.getByText("CPU — · GPU —")).toBeTruthy();
+    expect(screen.getByText("CPU - · GPU -")).toBeTruthy();
     expect(screen.getByText(/Open NEXUS desktop/)).toBeTruthy();
   });
   it("navigates and changes language without a runtime", () => {
@@ -66,5 +67,13 @@ describe("Disconnected desktop shell", () => {
     );
     expect(screen.getByText("42%")).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("max")).toBe("1");
+  });
+});
+describe("Keyboard access", () => {
+  it("offers a skip link to the main content", () => {
+    render(<App />);
+    const link = screen.getByRole("link", { name: "Skip to content" });
+    expect(link.getAttribute("href")).toBe("#main-content");
+    expect(document.getElementById("main-content")?.tagName).toBe("MAIN");
   });
 });

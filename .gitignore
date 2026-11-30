@@ -21,3 +21,14 @@ apps/desktop/src-tauri/binaries/nexus-runtime*
 # Build instructions are source documentation, not generated output.
 !docs/build/
 !docs/build/**
+
+# Test coverage reports
+coverage/
+.coverage
+coverage.xml
+htmlcov/
+
+# Test output
+coverage/
+test-results/
+playwright-report/

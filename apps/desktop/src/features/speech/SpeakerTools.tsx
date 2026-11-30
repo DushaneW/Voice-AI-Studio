@@ -30,7 +30,7 @@ export function SpeakerTools({
     !/[\x00-\x1f]/.test(target);
   return (
     <section className="panel">
-      <h3>{t("manualSpeakers")}</h3>
+      <h2>{t("manualSpeakers")}</h2>
       <p>{t("manualSpeakersHint")}</p>
       <p>
         {speakers.map((s) => `${s} (${counts.get(s)})`).join(" · ") ||

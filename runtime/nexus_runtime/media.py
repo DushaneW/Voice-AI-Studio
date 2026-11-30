@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-import array
 import hashlib
 import math
-import sys
 import wave
 from pathlib import Path
+
+# Imported at module load (main thread). Importing NumPy for the first time
+# from a job worker thread hangs in the packaged Windows runtime.
+import numpy as np
 
 MAX_BYTES = 512 * 1024 * 1024
 
@@ -61,25 +63,35 @@ def analyze(path: Path, progress, cancelled) -> dict:
     bins = []
     peak, square_sum, sample_count, frames_read = 0, 0.0, 0, 0
     bin_frames = max(1, math.ceil(info["frames"] / 640))
+    # Read many bins per call; numpy keeps this fast for hour-long files.
+    bins_per_read = max(1, 65536 // bin_frames)
     with wave.open(str(path), "rb") as stream:
-        while block := stream.readframes(bin_frames):
+        while block := stream.readframes(bin_frames * bins_per_read):
             if cancelled():
                 raise InterruptedError
-            samples = array.array("h")
-            samples.frombytes(block)
-            if sys.byteorder != "little":
-                samples.byteswap()
-            local_peak = max(abs(sample) for sample in samples)
-            peak = max(peak, local_peak)
-            square_sum += sum((sample / 32768.0) ** 2 for sample in samples)
+            samples = np.frombuffer(block, dtype="<i2").astype(np.int32)
+            frames = len(samples) // info["channels"]
+            magnitudes = np.abs(samples)
+            for start in range(0, frames, bin_frames):
+                chunk = magnitudes[
+                    start * info["channels"] : (start + bin_frames) * info["channels"]
+                ]
+                bins.append(round(int(chunk.max()) / 32768.0, 6))
+            peak = max(peak, int(magnitudes.max()))
+            square_sum += float(np.square(samples / 32768.0).sum())
             sample_count += len(samples)
-            frames_read += len(samples) // info["channels"]
-            bins.append(round(local_peak / 32768.0, 6))
+            frames_read += frames
             progress(min(1.0, frames_read / info["frames"]))
     rms = math.sqrt(square_sum / sample_count) if sample_count else 0
+    loudness = None
+    if info["channels"] <= 2:
+        from .loudness import measure
+
+        loudness = measure(path)["integrated_lufs"]
     return dict(
         peaks=bins,
         peak_dbfs=20 * math.log10(peak / 32768.0) if peak else None,
         rms_dbfs=20 * math.log10(rms) if rms else None,
+        integrated_lufs=loudness,
         **info,
     )

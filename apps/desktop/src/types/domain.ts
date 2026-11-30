@@ -36,6 +36,8 @@ export interface Analysis {
   peaks: number[];
   peak_dbfs: number | null;
   rms_dbfs: number | null;
+  /** Integrated loudness (EBU R128); absent in results from older runtimes. */
+  integrated_lufs?: number | null;
 }
 export interface TranscriptSegment {
   speaker?: string | null;
@@ -115,6 +117,26 @@ export type Job = JobBase &
       }
     | { kind: "analyze"; result: Analysis | null }
     | {
+        kind: "encode";
+        result: {
+          file_name: string;
+          extension: string;
+          format: string;
+          bytes: number;
+          loudness_after?: number | null;
+        } | null;
+      }
+    | {
+        kind: "tighten";
+        result:
+          | (AudioResult & {
+              regions: number;
+              duration_before: number;
+              removed_seconds: number;
+            })
+          | null;
+      }
+    | {
         kind: "transcribe";
         result: {
           transcript_id: string;
@@ -151,6 +173,9 @@ export type Job = JobBase &
           | null;
       }
   );
+export type Theme = "dark" | "light" | "contrast" | "system";
+export type Accent = "mint" | "violet" | "amber" | "sky" | "rose";
+export type Density = "comfortable" | "compact";
 export interface Settings {
   recording_sample_rate?: 24000 | 44100 | 48000;
   recording_channels?: 1 | 2;
@@ -170,7 +195,9 @@ export interface Settings {
   last_project_id?: string | null;
   recent_project_ids?: string[];
   autosave_seconds?: 0 | 5 | 15 | 30 | 60;
-  theme?: "dark" | "light" | "system";
+  theme?: Theme;
+  accent?: Accent;
+  density?: Density;
   sidebar_collapsed?: boolean;
   language: "en" | "pl";
   workspace: Workspace;

@@ -98,3 +98,68 @@ it("speech command submits current text to the real persistent queue contract", 
     ),
   );
 });
+function mountStudio() {
+  vi.mocked(request).mockImplementation(async (_method, path) => {
+    if (path === "/v1/voices")
+      return [
+        { id: "af_first", language: "en-us" },
+        { id: "bm_second", language: "en-gb" },
+      ];
+    if (path === "/v1/models") return [{ id: "kokoro-v1", state: "installed" }];
+    return {};
+  });
+  const onQueued = vi.fn();
+  render(
+    <Speech
+      projectId="p"
+      t={translator("en")}
+      onError={vi.fn()}
+      onQueued={onQueued}
+    />,
+  );
+  return onQueued;
+}
+it("sends a dialogue script with one voice per speaker", async () => {
+  const onQueued = mountStudio();
+  await screen.findByRole("textbox");
+  fireEvent.click(screen.getByRole("tab", { name: "Dialogue" }));
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: "Anna: Hi!\nBen: Hello.\nAnna: Bye." },
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: "Voice: Ben" }), {
+    target: { value: "bm_second" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Generate speech" }));
+  await waitFor(() => expect(onQueued).toHaveBeenCalled());
+  expect(request).toHaveBeenCalledWith("POST", "/v1/tts", {
+    project_id: "p",
+    speed: 1,
+    language: "en-us",
+    script: [
+      { voice: "af_first", text: "Hi!", pause: 0.4 },
+      { voice: "bm_second", text: "Hello.", pause: 0.4 },
+      { voice: "af_first", text: "Bye.", pause: 0 },
+    ],
+  });
+});
+it("adds a voice blend only when a second voice is chosen", async () => {
+  mountStudio();
+  fireEvent.change(await screen.findByRole("textbox"), {
+    target: { value: "Blend me" },
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: "Blend with" }), {
+    target: { value: "bm_second" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Generate speech" }));
+  await waitFor(() =>
+    expect(request).toHaveBeenCalledWith(
+      "POST",
+      "/v1/tts",
+      expect.objectContaining({
+        text: "Blend me",
+        voice: "af_first",
+        blend: { voice: "bm_second", weight: 0.3 },
+      }),
+    ),
+  );
+});

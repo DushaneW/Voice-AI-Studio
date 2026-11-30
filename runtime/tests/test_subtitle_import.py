@@ -32,6 +32,16 @@ def test_parse_srt_and_vtt_preserves_times_and_text():
             1,
         ),
     ],
+    # Explicit ids: the oversized input would otherwise become a test id that
+    # exceeds the Windows path limit when pytest derives tmp/cache paths from it.
+    ids=[
+        "empty",
+        "cue-past-duration",
+        "oversized",
+        "out-of-range-minutes",
+        "end-before-start",
+        "vtt-style-block",
+    ],
 )
 def test_invalid_input_is_rejected(text, format, duration):
     with pytest.raises(ValueError):

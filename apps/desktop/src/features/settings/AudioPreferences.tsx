@@ -18,7 +18,7 @@ export function AudioPreferences({
   ] as const;
   return (
     <section aria-label={t("audioDefaults")}>
-      <h3>{t("audioDefaults")}</h3>
+      <h2>{t("audioDefaults")}</h2>
       <p>{t("audioDefaultsHint")}</p>
       {options.map(([key, label, options, fallback]) => (
         <label key={key}>
