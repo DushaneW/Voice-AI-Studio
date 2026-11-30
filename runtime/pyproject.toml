@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 name = "nexus-runtime"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["psutil>=6,<8", "numpy>=1.26,<3", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "python-multipart>=0.0.20"]
+dependencies = ["psutil>=7.2.2,<8", "numpy>=1.26,<3", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "python-multipart>=0.0.20"]
 [project.scripts]
 nexus = "nexus_runtime.cli:main"
 [project.optional-dependencies]
