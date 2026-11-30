@@ -43,6 +43,10 @@
   skip-to-content link, WCAG AA contrast for secondary text and no nested
   controls in the timeline ruler. axe reports no violations on the main screens
   in dark, light and high-contrast themes.
+- Documentation: user guide and FAQ in English and Polish, Polish README,
+  troubleshooting by error code, AI models, platform builds, verification
+  status, roadmap and a docs index. Links in all Markdown files are checked in
+  CI; the README's previously missing documentation pages now exist.
 - Quality gates: Playwright end-to-end and axe tests on demo mode, coverage
   floors for frontend and runtime, Prettier check, CodeQL, Dependabot, issue
   forms, a PR checklist, optional pre-commit hooks and LF line endings.
