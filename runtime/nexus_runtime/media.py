@@ -7,6 +7,10 @@ import math
 import wave
 from pathlib import Path
 
+# Imported at module load (main thread). Importing NumPy for the first time
+# from a job worker thread hangs in the packaged Windows runtime.
+import numpy as np
+
 MAX_BYTES = 512 * 1024 * 1024
 
 
@@ -55,8 +59,6 @@ def checksum(path: Path) -> str:
 
 
 def analyze(path: Path, progress, cancelled) -> dict:
-    import numpy as np
-
     info = probe(path)
     bins = []
     peak, square_sum, sample_count, frames_read = 0, 0.0, 0, 0
