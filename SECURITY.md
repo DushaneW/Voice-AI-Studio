@@ -38,3 +38,21 @@ Diagnostic job failures use bounded rotating JSONL files under workspace/logs.
 They contain timestamps, job identifiers, known job kinds and exception class,
 not exception messages, user text or audio paths. Unsaved editor guards protect
 normal navigation/closing; forced termination still requires explicit saved work.
+
+## Encoding and export update
+
+FFmpeg runs without a shell, with an explicit argument list, the `file,pipe`
+protocol whitelist and metadata stripped (`-map_metadata -1`). It reads a private
+PCM copy and writes only into `<workspace>/exports/` under a UUID file name. The
+generic desktop proxy does **not** expose export files: they are streamed only
+by the dedicated `save_export` / `save_exports` commands to a path the user picked
+in a native dialog, and then deleted. Suggested file names are reduced to a safe
+final component on both the runtime and the Rust side, and batch saves never
+overwrite existing files. Leftover exports are removed at startup.
+
+The runtime does not serve `/docs` or `/openapi.json`; the API reference is
+generated offline (`docs/api/openapi.json`). New runtime routes reach the desktop
+app only after they are added to the Rust allowlist with a test.
+
+Browser demo mode (`VITE_NEXUS_DEMO=1`) has no access to the runtime or the file
+system and is removed from release bundles by the build.
