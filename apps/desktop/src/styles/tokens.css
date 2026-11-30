@@ -110,13 +110,13 @@
   --accent-glow: rgb(31 122 77 / 0.14);
   --on-accent: #ffffff;
 
-  --success: #1f7a4d;
+  --success: #186640; /* 5.6:1 on its 14 % tinted badge background */
   --danger: #b4392b;
   --danger-surface: #fbe9e6;
   --warning: #7a5608;
   --warning-surface: #fff4da;
   --warning-border: #d9b765;
-  --info: #2a62b8;
+  --info: #1f5aa6;
 
   --overlay: rgb(15 20 18 / 0.35);
   --shadow-sm: 0 1px 2px rgb(16 24 20 / 0.08);
