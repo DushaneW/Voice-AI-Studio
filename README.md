@@ -6,11 +6,13 @@
 
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-white.svg)](LICENSE)
-[![Stack](https://img.shields.io/badge/Tauri_2-React_%7C_Rust_%7C_FastAPI-orange.svg)](#architecture--stack)
+[![Stack](https://img.shields.io/badge/Tauri_2-React_%7C_Rust_%7C_FastAPI-orange.svg)](#architecture--technical-specifications)
 [![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-lightgrey.svg)](#installation--downloads)
 [![Privacy](https://img.shields.io/badge/telemetry-none_(100%25_local)-success.svg)](#)
+[![Verify](https://github.com/DushaneW/Voice-AI-Studio/actions/workflows/verify.yml/badge.svg)](https://github.com/DushaneW/Voice-AI-Studio/actions/workflows/verify.yml)
+[![Accessibility](https://img.shields.io/badge/a11y-axe_clean_(WCAG_AA)-success.svg)](docs/VERIFICATION.md)
 
-[Features](#key-features) · [Installation](#installation--downloads) · [Build from Source](#building-from-source) · [CLI Usage](#cli-interface) · [Documentation](#documentation)
+[Features](#key-features) · [Installation](#installation--downloads) · [Build from Source](#building-from-source) · [CLI Usage](#cli-interface) · [Documentation](#documentation) · [**Polski**](README.pl.md)
 
 </div>
 
@@ -213,11 +215,13 @@ NEXUS decouples the UI from heavy DSP and neural inference through a three-tier 
 | Parameter | Specification |
 | :--- | :--- |
 | **Native Audio Format** | Uncompressed WAV (`PCM16`) |
-| **Extended Formats (via FFmpeg)** | `MP3`, `M4A`, `FLAC`, `OGG`, `AAC` |
+| **Import via FFmpeg** | `MP3`, `M4A`, `FLAC`, `OGG`, `AAC` |
+| **Export via FFmpeg** | `MP3`, `AAC (M4A)`, `Ogg Vorbis`, `Opus`, `FLAC`, `WAV` with delivery presets |
 | **File Size Thresholds** | `512 MiB` max import · `32 MiB` direct in-app playback |
 | **Timeline Capacity** | Up to `32 tracks`, `64 clips`, `60 minutes` max sequence length |
 | **Render Sample Rates** | `24 kHz`, `44.1 kHz`, `48 kHz` (Mono / Stereo) |
-| **Metering Standard** | Peak & RMS (`dBFS`) |
+| **Metering** | Sample peak & RMS (`dBFS`), integrated loudness (`LUFS`, ITU-R BS.1770-4 / EBU R128), live output meter |
+| **Loudness Targets** | `−14`, `−16`, `−19`, `−23 LUFS` with peak ceiling |
 | **Data Retention** | Safe soft-delete to local recoverable trash (no automatic purging) |
 
 ---
@@ -227,17 +231,21 @@ NEXUS decouples the UI from heavy DSP and neural inference through a three-tier 
 Run the full linting and automated test suite across Python, Rust, and TypeScript:
 
 ```sh
-# Python runtime lint & test suite
+# Python runtime lint, tests & coverage (fails under 83 %)
 python -m ruff check runtime && python -m ruff format --check runtime
-python -m pytest runtime/tests -q
+python -m pytest runtime/tests -q --cov=nexus_runtime --cov-config=runtime/pyproject.toml
+python scripts/export_openapi.py --check
 
 # Rust supervisor formatting, static analysis & integration tests
 cargo fmt --all -- --check
 cargo clippy -p nexus-supervisor -- -D warnings
 NEXUS_TEST_PYTHON="$(command -v python)" cargo test -p nexus-supervisor -- --include-ignored
 
-# Desktop UI lint, unit tests & production build check
-cd apps/desktop && npm run lint && npm test && npm run build
+# Desktop UI formatting, lint, unit tests with coverage & production build
+cd apps/desktop && npm run format:check && npm run lint && npm run coverage && npm run build
+
+# End-to-end and accessibility tests (Playwright + axe, against demo mode)
+npx playwright install chromium && npm run e2e
 ```
 
 ---
@@ -247,10 +255,12 @@ cd apps/desktop && npm run lint && npm test && npm run build
 - [**CLI Reference**](docs/CLI.md) · [**Runtime API**](docs/API.md) — automation without the GUI.
 - [**Architecture Overview**](ARCHITECTURE.md) — Process model, IPC boundaries, and database schema.
 - [**Security Model**](SECURITY.md) — Loopback authentication, token handling, and sandboxing.
-- [**User Guide**](docs/USER_GUIDE.md) — Walkthrough of workspaces, timeline mixing, and subtitle workflows.
+- [**User Guide**](docs/USER_GUIDE.md) · [**Przewodnik (PL)**](docs/pl/PRZEWODNIK.md) — Walkthrough from first start to delivered file.
+- [**FAQ**](docs/FAQ.md) · [**FAQ (PL)**](docs/pl/FAQ.md) · [**Troubleshooting**](docs/TROUBLESHOOTING.md) — Common questions and error codes.
 - [**AI Models**](docs/MODELS.md) — Supported Kokoro & Whisper weights, checksums, and caching.
 - [**Platform Builds**](docs/PLATFORM_BUILDS.md) — OS-specific packaging and installer configuration.
-- [**Roadmap**](docs/ROADMAP.md) · [**Changelog**](CHANGELOG.md) · [**Contributing**](CONTRIBUTING.md) · [**Archive**](docs/archive)
+- [**Verification**](docs/VERIFICATION.md) — What CI proves and the manual release checklist.
+- [**Roadmap**](docs/ROADMAP.md) · [**Changelog**](CHANGELOG.md) · [**Contributing**](CONTRIBUTING.md)
 
 ---
 
