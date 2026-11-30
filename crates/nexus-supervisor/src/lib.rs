@@ -42,7 +42,7 @@ pub fn valid_recording(bytes: &[u8]) -> bool {
         && u16_at(32) == channels * 2
         && u32_at(28) == rate * channels as u32 * 2
         && u32_at(40) as usize == bytes.len() - 44
-        && (bytes.len() - 44) % (channels as usize * 2) == 0
+        && (bytes.len() - 44).is_multiple_of(channels as usize * 2)
 }
 fn valid_model_id(id: &str) -> bool {
     !id.is_empty()
