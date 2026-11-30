@@ -1,6 +1,6 @@
 /** 75.4 → "1:15", 3725 → "1:02:05". */
 export function formatDuration(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return "—";
+  if (!Number.isFinite(seconds) || seconds < 0) return "-";
   const total = Math.round(seconds);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
@@ -11,7 +11,7 @@ export function formatDuration(seconds: number): string {
 
 /** Binary units, matching what file managers on all three platforms show. */
 export function formatBytes(bytes: number, locale?: string): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (!Number.isFinite(bytes) || bytes < 0) return "-";
   const units = ["B", "KiB", "MiB", "GiB", "TiB"];
   let value = bytes;
   let unit = 0;
@@ -30,7 +30,7 @@ export function formatRelative(
   now: number = Date.now(),
 ): string {
   const time = Date.parse(iso);
-  if (Number.isNaN(time)) return "—";
+  if (Number.isNaN(time)) return "-";
   const seconds = Math.round((time - now) / 1000);
   const abs = Math.abs(seconds);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });

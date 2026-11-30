@@ -52,7 +52,7 @@ export const pl: Record<Key, string> = {
   sharedAccess: "Dostęp współdzielony",
   apiProtection: "Ochrona API",
   workspacePermissions: "Uprawnienia workspace",
-  symbolicLinkWarning: "Dowiązanie symboliczne — sprawdź workspace",
+  symbolicLinkWarning: "Dowiązanie symboliczne, sprawdź workspace",
   modelVerificationPolicy:
     "SHA-256 modelu jest sprawdzany przy instalacji i na żądanie. Stan zainstalowany nie potwierdza aktualnej zawartości plików.",
   privacyScope:
@@ -110,7 +110,7 @@ export const pl: Record<Key, string> = {
   globalSearch: "Szukaj w workspace",
   globalSearchQuery: "Szukaj projektów, plików i tekstu transkryptów",
   globalSearchHint:
-    "Lokalne wyszukiwanie, 2–100 znaków. Do 20 wyników w kategorii, bez kosza. Wyszukiwanie głosów, zadań i workflow nie jest jeszcze dostępne.",
+    "Lokalne wyszukiwanie, 2-100 znaków. Do 20 wyników w kategorii, bez kosza. Wyszukiwanie głosów, zadań i workflow nie jest jeszcze dostępne.",
   globalSearchFailed:
     "Nie udało się zakończyć wyszukiwania. Zawęź zapytanie lub sprawdź połączenie z runtime.",
   searchNoResults: "Brak pasujących wyników",
@@ -157,7 +157,7 @@ export const pl: Record<Key, string> = {
   speakerMerge: "Scal mówców",
   speakerRename: "Zmień nazwę mówcy",
   invalid_speaker:
-    "Nazwa mówcy musi mieć 1–80 znaków, bez znaków sterujących i spacji na początku lub końcu.",
+    "Nazwa mówcy musi mieć 1-80 znaków, bez znaków sterujących i spacji na początku lub końcu.",
   waveformCacheError:
     "Nie można wczytać zapisanego wykresu. Otwórz plik ponownie lub uruchom analizę.",
   import_request_conflict:
@@ -588,7 +588,7 @@ export const pl: Record<Key, string> = {
   unknownError:
     "Nie udało się wykonać operacji. Sprawdź środowisko i dostęp do dysku.",
   active_jobs: "Zakończ lub anuluj zadania przed usunięciem projektu.",
-  invalid_name: "Podaj nazwę o długości 1–120 znaków.",
+  invalid_name: "Podaj nazwę o długości 1-120 znaków.",
   pcm16_required: "Wybierz WAV PCM 16-bit.",
   invalid_wav: "To nie jest obsługiwany plik WAV.",
   truncated_wav: "Plik audio jest niekompletny.",
@@ -606,7 +606,7 @@ export const pl: Record<Key, string> = {
   audioTooLarge:
     "Odtwarzanie jest ograniczone do 32 MiB. Większe pliki wyeksportuj.",
   sortRecent: "Ostatnio zmienione",
-  sortName: "Nazwa A–Z",
+  sortName: "Nazwa A-Z",
   favoritesOnly: "Tylko ulubione",
   grid: "Siatka",
   list: "Lista",
@@ -650,10 +650,10 @@ export const pl: Record<Key, string> = {
   nextMarker: "Następny znacznik",
   loudnessTarget: "Normalizacja głośności",
   loudnessOff: "Wyłączona",
-  loudnessStreaming: "−14 LUFS (streaming)",
-  loudnessPodcast: "−16 LUFS (podcasty)",
-  loudnessAudiobook: "−19 LUFS (audiobooki)",
-  loudnessBroadcast: "−23 LUFS (EBU R128)",
+  loudnessStreaming: "-14 LUFS (streaming)",
+  loudnessPodcast: "-16 LUFS (podcasty)",
+  loudnessAudiobook: "-19 LUFS (audiobooki)",
+  loudnessBroadcast: "-23 LUFS (EBU R128)",
   invalid_markers:
     "Znaczniki muszą mieścić się w pierwszej godzinie i mieć krótkie, jednowierszowe etykiety.",
   invalid_loudness_target: "Wybierz jeden z obsługiwanych poziomów głośności.",

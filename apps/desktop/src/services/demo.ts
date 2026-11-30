@@ -16,7 +16,7 @@ const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 const projects: Project[] = [
   {
     id: "p-podcast",
-    name: "Weekly Podcast — Episode 42",
+    name: "Weekly Podcast, Episode 42",
     modified: ago(12),
     favorite: 1,
     asset_count: 6,

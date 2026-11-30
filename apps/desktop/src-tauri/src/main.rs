@@ -232,7 +232,8 @@ fn safe_file_name(name: &str) -> String {
         trimmed.chars().take(160).collect()
     }
 }
-/// `name.ext`, `name (2).ext`, … — never overwrites a file in a picked folder.
+/// Returns `name.ext`, or `name (2).ext` and so on, so a file in the
+/// picked folder is never overwritten.
 fn unique_path(folder: &std::path::Path, name: &str) -> std::path::PathBuf {
     let candidate = folder.join(name);
     if !candidate.exists() {

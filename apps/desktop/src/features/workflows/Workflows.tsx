@@ -630,7 +630,7 @@ export function Workflows({
               <span>{engine.operations.join(" · ")}</span>
               <small>
                 {engine.installed
-                  ? `${t("available")} · ${engine.version ?? "—"}`
+                  ? `${t("available")} · ${engine.version ?? "-"}`
                   : t("notDetected")}
               </small>
             </div>

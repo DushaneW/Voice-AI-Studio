@@ -316,7 +316,7 @@ function AppContent() {
                             `/v1/projects/${p.id}/duplicate`,
                             {
                               request_id: requestId,
-                              name: (p.name + " — " + t("copy")).slice(0, 120),
+                              name: (p.name + " - " + t("copy")).slice(0, 120),
                             },
                           );
                           localStorage.removeItem(key);
@@ -563,9 +563,9 @@ function AppContent() {
             {ready
               ? jobs.filter((j) => ["queued", "running"].includes(j.state))
                   .length
-              : "—"}
+              : "-"}
           </span>
-          <span>CPU {report?.cpu_logical ?? "—"} · GPU —</span>
+          <span>CPU {report?.cpu_logical ?? "-"} · GPU -</span>
           <span className="footer-end">
             {t("localOnly")} · {VERSION}
           </span>

@@ -34,7 +34,7 @@ const PRESET_LABELS: Record<string, Key> = {
 const LOSSLESS = new Set(["wav", "flac"]);
 const ACTIVE = new Set(["queued", "running"]);
 
-/** One-line summary such as "MP3 · 128 kbps · 44.1 kHz · −16 LUFS". */
+/** One-line summary such as "MP3 · 128 kbps · 44.1 kHz · -16 LUFS". */
 export function describePreset(preset: ExportPreset): string {
   return [
     preset.format.toUpperCase(),
@@ -44,8 +44,7 @@ export function describePreset(preset: ExportPreset): string {
     preset.loudness_target != null ? `${preset.loudness_target} LUFS` : null,
   ]
     .filter(Boolean)
-    .join(" · ")
-    .replace(/-/g, "−");
+    .join(" · ");
 }
 
 export function ExportDialog({
@@ -275,7 +274,7 @@ export function ExportDialog({
                     <option value="">{t("loudnessOff")}</option>
                     {[-14, -16, -19, -23].map((value) => (
                       <option key={value} value={value}>
-                        {String(value).replace("-", "−")} LUFS
+                        {value} LUFS
                       </option>
                     ))}
                   </select>

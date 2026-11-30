@@ -157,15 +157,15 @@ export function Settings({
       <Storage t={t} />
       <h2>{t("shortcuts")}</h2>
       <p>
-        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + K —{" "}
+        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + K -{" "}
         {t("palette")}
       </p>
       <p>
-        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + N —{" "}
+        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + N -{" "}
         {t("newProject")}
       </p>
       <p>
-        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + O —{" "}
+        {navigator.platform.toLowerCase().includes("mac") ? "⌘" : "Ctrl"} + O -{" "}
         {t("projects")}
       </p>
     </section>

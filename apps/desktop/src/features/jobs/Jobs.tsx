@@ -147,7 +147,7 @@ export function Jobs({
                     <progress max={1} value={j.progress ?? undefined} />
                     <span>
                       {j.progress === null
-                        ? "—"
+                        ? "-"
                         : Math.round(j.progress * 100) + "%"}
                     </span>
                   </td>
@@ -224,7 +224,7 @@ export function Jobs({
                   <ul>
                     {current.result.issues.map((issue, index) => (
                       <li key={index}>
-                        {issue.kind}: {issue.id} — {issue.code}
+                        {issue.kind}: {issue.id}: {issue.code}
                       </li>
                     ))}
                   </ul>

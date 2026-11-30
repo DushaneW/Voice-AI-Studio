@@ -29,7 +29,7 @@ describe("Disconnected desktop shell", () => {
           .map((button) => button.hasAttribute("disabled")),
       ).toEqual([true, true]),
     );
-    expect(screen.getByText("CPU — · GPU —")).toBeTruthy();
+    expect(screen.getByText("CPU - · GPU -")).toBeTruthy();
     expect(screen.getByText(/Open NEXUS desktop/)).toBeTruthy();
   });
   it("navigates and changes language without a runtime", () => {

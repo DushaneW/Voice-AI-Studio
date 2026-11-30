@@ -42,10 +42,10 @@ const podcast = {
 };
 
 it("summarises presets", () => {
-  expect(describePreset(podcast)).toBe("MP3 · 128 kbps · 44.1 kHz · −16 LUFS");
+  expect(describePreset(podcast)).toBe("MP3 · 128 kbps · 44.1 kHz · -16 LUFS");
   expect(
     describePreset({ ...podcast, format: "flac", bitrate: null, channels: 1 }),
-  ).toBe("FLAC · 44.1 kHz · mono · −16 LUFS");
+  ).toBe("FLAC · 44.1 kHz · mono · -16 LUFS");
 });
 
 it("encodes the selected files with a preset and saves them to a folder", async () => {

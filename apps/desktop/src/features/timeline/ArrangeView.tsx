@@ -382,7 +382,7 @@ export function ArrangeView({
                   role="button"
                   tabIndex={0}
                   aria-pressed={selected === index}
-                  aria-label={`${name}, ${formatTimecode(clip.offset, 0.1)}–${formatTimecode(clip.offset + length, 0.1)}`}
+                  aria-label={`${name}, ${formatTimecode(clip.offset, 0.1)}-${formatTimecode(clip.offset + length, 0.1)}`}
                   className={
                     "arrange-clip" +
                     (selected === index ? " selected" : "") +
@@ -425,7 +425,7 @@ export function ArrangeView({
                     <span className="clip-gain">
                       {Number.isFinite(gain)
                         ? `${gain > 0 ? "+" : ""}${gain.toFixed(1)} dB`
-                        : "−∞ dB"}
+                        : "-∞ dB"}
                     </span>
                   )}
                   {!track?.locked && !disabled && (

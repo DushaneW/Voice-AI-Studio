@@ -8,7 +8,7 @@ export function peakToDb(peak: number): number {
   return Math.max(METER_FLOOR, 20 * Math.log10(peak));
 }
 
-/** dBFS → 0–1 bar height on a scale that gives the top 20 dB more room. */
+/** dBFS → 0-1 bar height on a scale that gives the top 20 dB more room. */
 export function meterFill(db: number): number {
   const value = Math.min(0, Math.max(METER_FLOOR, db));
   if (value >= -20) return 0.5 + ((value + 20) / 20) * 0.5;
@@ -48,7 +48,7 @@ export function LevelMeter({
       aria-valuemax={0}
       aria-valuenow={Math.round(loudest)}
       aria-valuetext={
-        loudest <= METER_FLOOR ? "−∞ dBFS" : `${loudest.toFixed(1)} dBFS`
+        loudest <= METER_FLOOR ? "-∞ dBFS" : `${loudest.toFixed(1)} dBFS`
       }
     >
       {levels.map((level, channel) => (
@@ -64,7 +64,7 @@ export function LevelMeter({
         />
       ))}
       <span className={"meter-readout" + (clipped ? " clipped" : "")}>
-        {loudest <= METER_FLOOR ? "−∞" : loudest.toFixed(1)}
+        {loudest <= METER_FLOOR ? "-∞" : loudest.toFixed(1)}
       </span>
     </div>
   );

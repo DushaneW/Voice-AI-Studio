@@ -17,7 +17,7 @@ test("home dashboard shows stats, activity and sample projects", async ({
     page.getByRole("heading", { name: "Recent activity" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Weekly Podcast — Episode 42" }),
+    page.getByRole("heading", { name: "Weekly Podcast, Episode 42" }),
   ).toBeVisible();
 });
 

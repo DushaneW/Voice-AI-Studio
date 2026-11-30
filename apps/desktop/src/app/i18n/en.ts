@@ -48,7 +48,7 @@ export const en = {
   sharedAccess: "Shared access",
   apiProtection: "API protection",
   workspacePermissions: "Workspace permissions",
-  symbolicLinkWarning: "Symbolic link — inspect workspace",
+  symbolicLinkWarning: "Symbolic link, check the workspace",
   modelVerificationPolicy:
     "Model SHA-256 is checked during installation and explicit verification. Installed state does not certify current file contents.",
   privacyScope:
@@ -105,7 +105,7 @@ export const en = {
   globalSearch: "Search workspace",
   globalSearchQuery: "Search projects, media and transcript text",
   globalSearchHint:
-    "Local search, 2–100 characters. Up to 20 results per category. Trash is excluded. Voice, job and workflow search is not available yet.",
+    "Local search, 2-100 characters. Up to 20 results per category. Trash is excluded. Voice, job and workflow search is not available yet.",
   globalSearchFailed:
     "Search could not finish. Narrow the query or check the runtime connection.",
   searchNoResults: "No matching results",
@@ -152,7 +152,7 @@ export const en = {
   speakerMerge: "Merge speakers",
   speakerRename: "Rename speaker",
   invalid_speaker:
-    "Speaker names must contain 1–80 characters without control characters or surrounding spaces.",
+    "Speaker names must contain 1-80 characters without control characters or surrounding spaces.",
   waveformCacheError:
     "Could not load the saved waveform. Retry by reopening this asset or run Analyze.",
   import_request_conflict:
@@ -582,7 +582,7 @@ export const en = {
   unknownError:
     "The operation could not be completed. Check runtime and storage permissions.",
   active_jobs: "Finish or cancel active jobs before deleting the project.",
-  invalid_name: "Enter a project name of 1–120 characters.",
+  invalid_name: "Enter a project name of 1-120 characters.",
   pcm16_required: "Use a PCM 16-bit WAV file.",
   invalid_wav: "This file is not a valid supported WAV.",
   truncated_wav: "Audio data is incomplete.",
@@ -600,7 +600,7 @@ export const en = {
   audioTooLarge:
     "Playback is limited to 32 MiB in this build; use Export for larger files.",
   sortRecent: "Most recent",
-  sortName: "Name A–Z",
+  sortName: "Name A-Z",
   favoritesOnly: "Favorites only",
   grid: "Grid",
   list: "List",
@@ -644,10 +644,10 @@ export const en = {
   nextMarker: "Next marker",
   loudnessTarget: "Loudness normalization",
   loudnessOff: "Off",
-  loudnessStreaming: "−14 LUFS (streaming)",
-  loudnessPodcast: "−16 LUFS (podcast)",
-  loudnessAudiobook: "−19 LUFS (audiobook)",
-  loudnessBroadcast: "−23 LUFS (EBU R128)",
+  loudnessStreaming: "-14 LUFS (streaming)",
+  loudnessPodcast: "-16 LUFS (podcast)",
+  loudnessAudiobook: "-19 LUFS (audiobook)",
+  loudnessBroadcast: "-23 LUFS (EBU R128)",
   invalid_markers:
     "Markers must be within the first hour and have short single-line labels.",
   invalid_loudness_target: "Choose one of the supported loudness targets.",

@@ -215,7 +215,7 @@ it("adds markers with M, jumps between them and splits with S", async () => {
     2,
   );
   fireEvent.click(
-    screen.getAllByRole("button", { name: /0:00\.00–0:04\.00/ })[0],
+    screen.getAllByRole("button", { name: /0:00\.00-0:04\.00/ })[0],
   );
   fireEvent.keyDown(window, { key: "s" });
   expect(screen.getAllByRole("spinbutton")).toHaveLength(12);

@@ -81,20 +81,20 @@ export function Dashboard({
     {
       icon: FolderOpen,
       label: "projects",
-      value: ready ? String(stats.projects) : "—",
+      value: ready ? String(stats.projects) : "-",
       target: "projects",
     },
     {
       icon: Clock,
       label: "audioLibrary",
-      value: ready ? formatDuration(stats.audioSeconds) : "—",
+      value: ready ? formatDuration(stats.audioSeconds) : "-",
       hint: ready ? `${assets.length} ${t("assets")}` : undefined,
       target: "media",
     },
     {
       icon: Activity,
       label: "activeJobs",
-      value: ready ? String(stats.activeJobs) : "—",
+      value: ready ? String(stats.activeJobs) : "-",
       hint:
         ready && stats.failedJobs
           ? `${stats.failedJobs} ${t("failed").toLowerCase()}`
@@ -104,7 +104,7 @@ export function Dashboard({
     {
       icon: HardDrive,
       label: "storageFree",
-      value: free != null ? formatBytes(free, locale) : "—",
+      value: free != null ? formatBytes(free, locale) : "-",
       hint:
         free != null && total
           ? `${Math.round((free / total) * 100)}% ${t("ofDisk")}`

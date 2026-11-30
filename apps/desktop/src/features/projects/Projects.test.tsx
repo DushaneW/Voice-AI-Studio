@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const project: Project = {
   id: "p1",
-  name: "Weekly Podcast — Episode 42",
+  name: "Weekly Podcast, Episode 42",
   modified: new Date().toISOString(),
   favorite: 0,
   asset_count: 3,
@@ -17,7 +17,7 @@ const project: Project = {
 };
 
 it("derives stable initials and hues", () => {
-  expect(initials("Weekly Podcast — Episode 42")).toBe("WP");
+  expect(initials("Weekly Podcast, Episode 42")).toBe("WP");
   expect(initials("(audiobook) draft")).toBe("AD");
   expect(initials("  ")).toBe("?");
   expect(hue("p1")).toBe(hue("p1"));

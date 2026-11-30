@@ -194,7 +194,7 @@ export function Projects({
   );
 }
 
-/** Stable 0–359 hue per project so each card keeps its colour. */
+/** Stable 0-359 hue per project so each card keeps its colour. */
 function hash(value: string) {
   let h = 2166136261;
   for (const char of value) h = Math.imul(h ^ char.charCodeAt(0), 16777619);
