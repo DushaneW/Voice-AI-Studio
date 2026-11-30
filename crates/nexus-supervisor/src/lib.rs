@@ -79,9 +79,13 @@ pub fn allowed(method: &str, path: &str) -> bool {
         ("DELETE", ["", "v1", "assets", id]) => valid_id(id),
         ("POST", ["", "v1", "trash", "search"]) => true,
         ("POST", ["", "v1", "trash", "project" | "asset", id, "restore"]) => valid_id(id),
-        ("POST", ["", "v1", "projects", id, "duplicate" | "validate" | "repair-plan"]) => valid_id(id),
+        ("POST", ["", "v1", "projects", id, "duplicate" | "validate" | "repair-plan"]) => {
+            valid_id(id)
+        }
         ("PATCH" | "DELETE", ["", "v1", "projects", id]) => valid_id(id),
-        ("POST", ["", "v1", "jobs", id, "cancel" | "retry" | "events" | "apply-repair"]) => valid_id(id),
+        ("POST", ["", "v1", "jobs", id, "cancel" | "retry" | "events" | "apply-repair"]) => {
+            valid_id(id)
+        }
         ("GET", ["", "v1", "jobs", id, "status"]) => valid_id(id),
         ("POST", ["", "v1", "transcripts", "import"]) => true,
         ("PUT", ["", "v1", "transcripts", id]) => valid_id(id),
@@ -109,7 +113,9 @@ pub fn allowed(method: &str, path: &str) -> bool {
         ("POST", ["", "v1", "workflows"]) => true,
         ("POST", ["", "v1", "workflows", "search"]) => true,
         ("GET", ["", "v1", "workflows", id]) => valid_id(id),
-        ("POST", ["", "v1", "workflows", id, "cancel" | "retry" | "events" | "apply-repair"]) => valid_id(id),
+        ("POST", ["", "v1", "workflows", id, "cancel" | "retry" | "events" | "apply-repair"]) => {
+            valid_id(id)
+        }
         _ => false,
     }
 }
