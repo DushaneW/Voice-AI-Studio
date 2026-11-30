@@ -12,8 +12,11 @@ starts. Suggestions are welcome as GitHub issues.
 - **Audiobook and dubbing workspaces out of preview.** The engines and tests
   exist; they need end-to-end acceptance on packaged builds before the
   sidebar shows them by default (`VITE_NEXUS_EXPERIMENTAL=1` today).
-- **Fresh screenshots and a short demo GIF** in the README, generated from demo
-  mode URLs so they stay reproducible.
+- **Fresh screenshots and a short demo GIF** in the README. Demo mode makes
+  them reproducible at 1440×900, for example
+  `/?theme=dark&page=home`, `/?theme=light&accent=violet&page=timeline&project=p-podcast`,
+  `/?page=tts&project=p-podcast` (Dialogue tab) and
+  `/?page=media&project=p-podcast` (Export as…).
 - **Waveforms inside timeline clips**, using the cached analysis peaks.
 
 ## Later
