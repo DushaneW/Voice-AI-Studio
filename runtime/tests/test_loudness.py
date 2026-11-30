@@ -53,15 +53,10 @@ def test_gating_ignores_silence(tmp_path):
 
 
 def test_silence_and_short_files_have_no_loudness(tmp_path):
-    assert (
-        measure(write(tmp_path / "z.wav", np.zeros(48000)))["integrated_lufs"] is None
-    )
-    assert (
-        measure(write(tmp_path / "short.wav", sine(0.5, seconds=0.2)))[
-            "integrated_lufs"
-        ]
-        is None
-    )
+    silent = measure(write(tmp_path / "z.wav", np.zeros(48000)))
+    short = measure(write(tmp_path / "short.wav", sine(0.5, seconds=0.2)))
+    assert silent["integrated_lufs"] is None
+    assert short["integrated_lufs"] is None
 
 
 def test_gain_respects_target_and_peak_ceiling():

@@ -160,7 +160,8 @@ def test_export_api_encodes_streams_and_cleans_up(tmp_path):
         assert response.status_code == 200
         assert response.content[:3] == b"ID3" or response.content[:2] == b"\xff\xfb"
         assert "Take_%201_.mp3" in response.headers["content-disposition"]
-        assert client.delete(f"/v1/exports/{job_id}").status_code == 204
+        deleted = client.delete(f"/v1/exports/{job_id}")
+        assert deleted.status_code == 204
         assert client.get(f"/v1/exports/{job_id}/file").status_code == 404
     exports = tmp_path / "state" / "exports"
     leftover = exports / f"{job_id}.mp3"
