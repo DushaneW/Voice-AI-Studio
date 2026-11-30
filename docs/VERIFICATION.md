@@ -46,7 +46,7 @@ On each platform's installer:
 3. Record a take, import an MP3, analyse both (peak, RMS, LUFS).
 4. Synthesise single-voice, blended and dialogue speech.
 5. Transcribe with automatic language, then with *translate to English*.
-6. Arrange a timeline with markers, render with −16 LUFS, play it back.
+6. Arrange a timeline with markers, render with -16 LUFS, play it back.
 7. *Shorten pauses* on a recording; export with each preset; batch-save to a
    folder that already contains a file of the same name.
 8. Back up and restore a project; quit with unsaved edits and confirm recovery.

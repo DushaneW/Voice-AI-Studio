@@ -23,13 +23,13 @@
   `Home`, `Esc`, `Ctrl/⌘ D` duplicate.
 - Integrated loudness measurement (ITU-R BS.1770-4 / EBU R128) in audio
   analysis, the Media screen and the new `nexus loudness` CLI command.
-- Optional loudness normalization of timeline renders to −14/−16/−19/−23 LUFS
-  with a −1 dBFS peak ceiling.
+- Optional loudness normalization of timeline renders to -14/-16/-19/-23 LUFS
+  with a -1 dBFS peak ceiling.
 - Live output level meter with peak hold during timeline playback.
 - `docs/CLI.md` reference (the README already linked to it).
 - Speech synthesis dialogue mode: write a "Speaker: line" script, cast a voice
   per speaker and set the pause between lines; one WAV is produced.
-- Kokoro voice blending: mix a second voice into the main one (5–95 %).
+- Kokoro voice blending: mix a second voice into the main one (5-95 %).
 - Transcription can translate any language to English and skip silence with
   voice activity detection; translated transcripts keep the source language.
 - Export dialog: MP3, AAC (M4A), Ogg Vorbis, Opus, FLAC and WAV through

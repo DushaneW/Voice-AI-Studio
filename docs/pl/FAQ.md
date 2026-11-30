@@ -30,10 +30,10 @@ Ogg, Opus i FLAC przy eksporcie. Bez niego import i eksport WAV nadal działają
 
 ### Jaką głośność wybrać przy eksporcie?
 
-Skorzystaj z presetów: **−16 LUFS** dla podcastów, **−14 LUFS** dla YouTube
-i serwisów streamingowych, **−19 LUFS** dla mowy w mono i audiobooków ACX,
-**−23 LUFS** dla emisji (EBU R128). NEXUS mierzy głośność metodą ITU-R BS.1770
-i trzyma szczyty poniżej −1 dBFS (−3 dBFS dla ACX).
+Skorzystaj z presetów: **-16 LUFS** dla podcastów, **-14 LUFS** dla YouTube
+i serwisów streamingowych, **-19 LUFS** dla mowy w mono i audiobooków ACX,
+**-23 LUFS** dla emisji (EBU R128). NEXUS mierzy głośność metodą ITU-R BS.1770
+i trzyma szczyty poniżej -1 dBFS (-3 dBFS dla ACX).
 
 ### Czy mogę używać wygenerowanych głosów komercyjnie?
 

@@ -28,10 +28,10 @@ Interfejs jest dostępny po polsku i po angielsku.
 | **Nagrywanie** | Nagrania z mikrofonu z pre-rollem, odliczaniem i odzyskiwaniem po awarii. |
 | **Synteza mowy** | Kokoro: jeden głos z możliwością mieszania dwóch głosów albo **tryb dialogu**, w którym każda postać ze scenariusza dostaje własny głos. |
 | **Transkrypcja** | Whisper w 99 językach z automatycznym wykrywaniem, **tłumaczeniem na angielski** i **pomijaniem ciszy**. Edytor z mówcami, historią i eksportem TXT/SRT/VTT/JSON. |
-| **Timeline** | Do 32 ścieżek: przeciąganie, przycinanie, fade, przyciąganie, zoom, znaczniki, M/S, skróty w stylu DAW, miernik poziomu na żywo, render z normalizacją do −14/−16/−19/−23 LUFS. |
+| **Timeline** | Do 32 ścieżek: przeciąganie, przycinanie, fade, przyciąganie, zoom, znaczniki, M/S, skróty w stylu DAW, miernik poziomu na żywo, render z normalizacją do -14/-16/-19/-23 LUFS. |
 | **Narzędzia audio** | **Skracanie pauz** w nagraniach z płynnymi cięciami. |
 | **Eksport** | MP3, AAC, Ogg, Opus, FLAC i WAV z presetami (podcast, wideo, audiobook ACX, emisja EBU R128, archiwum) i eksportem wielu plików do folderu. |
-| **Wygląd i dostępność** | Motyw ciemny, jasny i wysoki kontrast, 5 kolorów akcentu, tryb kompaktowy, paleta poleceń (`Ctrl/⌘ K`), ściąga skrótów (`Shift ?`), zgodność z WCAG AA. |
+| **Wygląd i dostępność** | Motyw ciemny, jasny i wysoki kontrast, 5 kolorów akcentu, tryb kompaktowy, paleta poleceń (`Ctrl/⌘ K`) i ściąga skrótów (`Shift ?`). |
 | **Automatyzacja** | CLI `nexus` i lokalne API z dokumentacją OpenAPI. |
 
 ## Instalacja

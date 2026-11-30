@@ -29,10 +29,10 @@ exporting. Without it, WAV import and export still work.
 
 ### What loudness should I export at?
 
-Use the presets: **−16 LUFS** for podcasts, **−14 LUFS** for YouTube and music
-streaming, **−19 LUFS** for mono speech and ACX audiobooks, **−23 LUFS** for
+Use the presets: **-16 LUFS** for podcasts, **-14 LUFS** for YouTube and music
+streaming, **-19 LUFS** for mono speech and ACX audiobooks, **-23 LUFS** for
 broadcast (EBU R128). NEXUS measures loudness with the ITU-R BS.1770 method and
-keeps peaks below −1 dBFS (−3 dBFS for ACX).
+keeps peaks below -1 dBFS (-3 dBFS for ACX).
 
 ### Can I use generated voices commercially?
 

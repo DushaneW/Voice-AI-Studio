@@ -24,7 +24,7 @@ through a typical session from an empty workspace to a delivered file.
 The **Home** dashboard shows how many projects and how much audio you have,
 active jobs, free disk space, quick actions and recent activity.
 
-- **New project** (`Ctrl/⌘ N`) — start empty or from a template (podcast,
+- **New project** (`Ctrl/⌘ N`): start empty or from a template (podcast,
   multitrack audio, audiobook).
 - Project cards show duration, number of files and when you last worked on it.
   The **⋯** menu renames, duplicates, validates, plans repairs, edits metadata or
@@ -54,7 +54,7 @@ Open a project and go to **Media**.
 **Speech synthesis** turns text into speech with Kokoro.
 
 - **Single voice:** type up to 5,000 characters, pick a voice and speed.
-  **Blend with** mixes a second voice into the first (5–95 %) for a new timbre.
+  **Blend with** mixes a second voice into the first (5-95 %) for a new timbre.
 - **Dialogue:** write a script with one line per speaker:
 
   ```text
@@ -108,8 +108,8 @@ fades) can be typed in the clip list below the arrangement.
 
 **Play timeline** previews the mix with a live output meter (peak hold, red
 when clipping). **Render audio** writes the mix to a new WAV in Media. Choose
-**Loudness normalization** (−14, −16, −19 or −23 LUFS) to deliver at a target
-loudness; peaks are kept at or below −1 dBFS.
+**Loudness normalization** (-14, -16, -19 or -23 LUFS) to deliver at a target
+loudness; peaks are kept at or below -1 dBFS.
 
 ## 7. Export and delivery
 
@@ -117,11 +117,11 @@ loudness; peaks are kept at or below −1 dBFS.
 
 | Preset | Output |
 | --- | --- |
-| Podcast | MP3 128 kbps, 44.1 kHz, −16 LUFS |
-| Podcast (mono) | MP3 96 kbps mono, 44.1 kHz, −19 LUFS |
-| Video / YouTube | AAC (M4A) 192 kbps stereo, 48 kHz, −14 LUFS |
-| Audiobook (ACX) | MP3 192 kbps CBR mono, 44.1 kHz, −19 LUFS, peaks ≤ −3 dBFS |
-| Broadcast (EBU R128) | WAV 48 kHz, −23 LUFS |
+| Podcast | MP3 128 kbps, 44.1 kHz, -16 LUFS |
+| Podcast (mono) | MP3 96 kbps mono, 44.1 kHz, -19 LUFS |
+| Video / YouTube | AAC (M4A) 192 kbps stereo, 48 kHz, -14 LUFS |
+| Audiobook (ACX) | MP3 192 kbps CBR mono, 44.1 kHz, -19 LUFS, peaks ≤ -3 dBFS |
+| Broadcast (EBU R128) | WAV 48 kHz, -23 LUFS |
 | Lossless archive | FLAC, unchanged level |
 
 **Custom settings** lets you pick the format (MP3, M4A, Ogg, Opus, FLAC, WAV),

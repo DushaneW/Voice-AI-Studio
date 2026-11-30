@@ -43,7 +43,7 @@ From a source checkout, run it as `python -m nexus_runtime.cli` from `runtime/`.
 | `-19` | Mono speech, audiobooks |
 | `-23` | Broadcast, EBU R128 |
 
-Gain is limited so the sample peak stays at or below −1 dBFS. Quiet material
+Gain is limited so the sample peak stays at or below -1 dBFS. Quiet material
 with high peaks can therefore end up below the target; the result reports
 `loudness_after` and `normalization_gain_db`, so you can check.
 

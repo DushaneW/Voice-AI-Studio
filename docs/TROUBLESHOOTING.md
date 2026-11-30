@@ -46,7 +46,7 @@ and open an issue. The report contains no audio, transcripts or file paths.
 | `invalid_clip` | Clip timing, gain or fades are out of range | Check offsets and that trims stay within the source |
 | `split_outside_clip`, `split_crosses_fade` | The playhead is outside the clip or inside a fade | Move the playhead and split again |
 | `render_size_limit` | The mix would exceed 512 MB | Shorten the timeline or use a lower sample rate / mono |
-| `invalid_loudness_target` | Unsupported target | Use −14, −16, −19 or −23 LUFS |
+| `invalid_loudness_target` | Unsupported target | Use -14, -16, -19 or -23 LUFS |
 | `invalid_silence_options` | *Shorten pauses* settings out of range | Keep "leave pauses of" ≤ "shorten pauses longer than" |
 | `encode_failed` | FFmpeg could not encode with the chosen settings | Try another preset; check that your FFmpeg build includes the encoder (`ffmpeg -encoders`) |
 

@@ -55,7 +55,7 @@ Otwórz projekt i przejdź do **Mediów**.
 **Synteza mowy** zamienia tekst na mowę modelem Kokoro.
 
 - **Jeden głos:** do 5000 znaków, wybór głosu i tempa. **Zmieszaj z** dodaje
-  drugi głos (5–95%), co daje nową barwę.
+  drugi głos (5-95%), co daje nową barwę.
 - **Dialog:** napisz scenariusz, jedna kwestia na wiersz:
 
   ```text
@@ -109,8 +109,8 @@ wzmocnienie, fade) wpiszesz na liście klipów pod widokiem.
 
 **Odtwórz timeline** odtwarza miks z miernikiem poziomu (peak hold, czerwony
 przy przesterowaniu). **Renderuj audio** zapisuje miks jako nowy WAV w Mediach.
-**Normalizacja głośności** (−14, −16, −19 lub −23 LUFS) ustawia docelową
-głośność, a szczyty zostają na poziomie −1 dBFS lub niżej.
+**Normalizacja głośności** (-14, -16, -19 lub -23 LUFS) ustawia docelową
+głośność, a szczyty zostają na poziomie -1 dBFS lub niżej.
 
 ## 7. Eksport
 
@@ -118,11 +118,11 @@ głośność, a szczyty zostają na poziomie −1 dBFS lub niżej.
 
 | Preset | Wynik |
 | --- | --- |
-| Podcast (stereo) | MP3 128 kbps, 44,1 kHz, −16 LUFS |
-| Podcast (mono) | MP3 96 kbps mono, 44,1 kHz, −19 LUFS |
-| Wideo / YouTube | AAC (M4A) 192 kbps stereo, 48 kHz, −14 LUFS |
-| Audiobook (ACX) | MP3 192 kbps CBR mono, 44,1 kHz, −19 LUFS, szczyty ≤ −3 dBFS |
-| Emisja (EBU R128) | WAV 48 kHz, −23 LUFS |
+| Podcast (stereo) | MP3 128 kbps, 44,1 kHz, -16 LUFS |
+| Podcast (mono) | MP3 96 kbps mono, 44,1 kHz, -19 LUFS |
+| Wideo / YouTube | AAC (M4A) 192 kbps stereo, 48 kHz, -14 LUFS |
+| Audiobook (ACX) | MP3 192 kbps CBR mono, 44,1 kHz, -19 LUFS, szczyty ≤ -3 dBFS |
+| Emisja (EBU R128) | WAV 48 kHz, -23 LUFS |
 | Archiwum bezstratne | FLAC, bez zmiany poziomu |
 
 **Własne ustawienia** pozwalają wybrać format (MP3, M4A, Ogg, Opus, FLAC, WAV),
